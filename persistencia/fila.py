@@ -1,5 +1,4 @@
 import queue
-import uuid
 
 
 class FilaAgregados:
@@ -21,6 +20,3 @@ class FilaAgregados:
 
     def qsize(self):
         return self.fila.qsize()
-
-    def novo_batch_id(self):
-        return str(uuid.uuid4())

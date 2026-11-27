@@ -15,8 +15,12 @@ def rastrear(model, frame):
 
 def extrair_caixas(result):
     """Extrai as caixas como (id, xyxy, conf) com guard para id ausente."""
-    if result.boxes is None or result.boxes.id is None:
+    if result.boxes is None:
         return []
+    if result.boxes.id is None:
+        # Sem ID o rastreio ainda conta pessoas: ocupação não depende de identidade.
+        return [(-1, xyxy, conf) for xyxy, conf in
+                zip(result.boxes.xyxy.cpu().tolist(), result.boxes.conf.cpu().tolist())]
     ids = result.boxes.id.int().cpu().tolist()
     xyxy = result.boxes.xyxy.cpu().tolist()
     confs = result.boxes.conf.cpu().tolist()

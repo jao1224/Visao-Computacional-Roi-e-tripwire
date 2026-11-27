@@ -50,22 +50,9 @@ def desenhar_caixas(frame, caixas, zonas=None):
                     cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 2)
 
 
-# Tripwire desativado temporariamente — foco em ROI
-# def desenhar_tripwires(frame, zonas):
-#     """Desenha tripwires: verde para 'entrada', vermelho para 'saida'."""
-#     for zona in zonas:
-#         if zona.get('tipo') == 'tripwire':
-#             p1 = tuple(int(v) for v in zona['pontos'][0])
-#             p2 = tuple(int(v) for v in zona['pontos'][1])
-#             cor = (0, 255, 0) if zona.get('direcao') == 'entrada' else (0, 0, 255)
-#             cv2.line(frame, p1, p2, cor, 2)
-#             mx, my = (int((p1[0] + p2[0]) / 2), int((p1[1] + p2[1]) / 2))
-#             ident = zona.get('id', '')
-#             cv2.putText(frame, ident, (mx, my), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 2)
-#             cv2.putText(frame, ident, (mx, my + 1), cv2.FONT_HERSHEY_SIMPLEX, 0.6, cor, 2)
 
 
-def desenhar_rois(frame, zonas, caixas=None):
+def desenhar_rois(frame, zonas, caixas=None, estado=None):
     """Desenha ROIs semi-transparentes (azul) e destaca a interseção ocupada em vermelho/laranja."""
     h, w = frame.shape[:2]
     for zona in zonas:
@@ -78,8 +65,11 @@ def desenhar_rois(frame, zonas, caixas=None):
         overlay = frame.copy()
         cv2.fillPoly(overlay, [pts], (255, 0, 0))
 
-        # Se houver caixas, desenha a interseção da área no ROI
-        if caixas:
+        # Reaproveita a máscara já calculada por zona.atualizar_ocupacao.
+        intersecao = None
+        if estado is not None:
+            intersecao = estado.get(zona.get('id'), {}).get('mascara_intersecao')
+        if intersecao is None and caixas:
             pessoas_mask = np.zeros((h, w), dtype=np.uint8)
             roi_mask = np.zeros((h, w), dtype=np.uint8)
             cv2.fillPoly(roi_mask, [pts], 1)
@@ -89,6 +79,7 @@ def desenhar_rois(frame, zonas, caixas=None):
                 y_base = y2 - int(altura_box * 0.35)
                 cv2.rectangle(pessoas_mask, (x1, y_base), (x2, y2), 1, -1)
             intersecao = np.logical_and(pessoas_mask, roi_mask)
+        if intersecao is not None:
             overlay[intersecao] = (0, 0, 255)  # Vermelho para a interseção exata
 
         cv2.addWeighted(overlay, 0.25, frame, 0.75, 0, frame)
@@ -107,16 +98,21 @@ def desenhar_contadores(frame, estado):
             texto = f'Zona {zona_id}: OCUP {dados.get("ocupacao", 0)} | AREA {pct_area:.1f}%'
             cards.append(texto)
     cards = cards[:6]
+    if not cards:
+        return
+    overlay = frame.copy()  # uma cópia para todos os cards, não uma por card
+    posicoes = []
     y = 10
     for texto in cards:
         (tw, th), _ = cv2.getTextSize(texto, cv2.FONT_HERSHEY_SIMPLEX, 0.6, 2)
         card_w, card_h = tw + 20, th + 10
         x = w - card_w - 10
-        overlay = frame.copy()
         cv2.rectangle(overlay, (x, y), (x + card_w, y + card_h), (0, 0, 0), -1)
-        cv2.addWeighted(overlay, 0.4, frame, 0.6, 0, frame)
-        cv2.putText(frame, texto, (x + 10, y + th + 2), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
+        posicoes.append((texto, x, y, th))
         y += card_h + 8
+    cv2.addWeighted(overlay, 0.4, frame, 0.6, 0, frame)
+    for texto, x, y, th in posicoes:
+        cv2.putText(frame, texto, (x + 10, y + th + 2), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
 
 
 def desenhar_hud(frame, fps, n_pessoas):

@@ -3,6 +3,7 @@
 import os
 import time
 from datetime import date
+from functools import lru_cache
 
 import cv2
 import numpy as np
@@ -10,8 +11,6 @@ import yaml
 
 base_dir = os.path.dirname(os.path.abspath(__file__))
 
-DEBOUNCE_FRAMES = 3
-HYSTERESIS_PX = 15.0
 RESET_IDLE_SEG = 600
 PRUNE_FRAMES = 60
 
@@ -20,28 +19,6 @@ def _bottom_center(xyxy):
     """Devolve a âncora centro-inferior (x, y) da caixa [x1, y1, x2, y2]."""
     x1, y1, x2, y2 = xyxy
     return ((x1 + x2) / 2.0, y2)
-
-
-def _lado(p1, p2, ponto):
-    """Devolve o lado do ponto em relação ao vetor p1->p2: +1 esquerda, -1 direita, 0 na linha."""
-    vx, vy = p2[0] - p1[0], p2[1] - p1[1]
-    wx, wy = ponto[0] - p1[0], ponto[1] - p1[1]
-    s = vx * wy - vy * wx
-    if s > 0:
-        return 1
-    if s < 0:
-        return -1
-    return 0
-
-
-def _dist_ponto_segmento(p1, p2, ponto):
-    """Devolve a distância euclidiana do ponto ao segmento p1-p2 (projeção com clamp)."""
-    p1 = np.asarray(p1, dtype=float)
-    p2 = np.asarray(p2, dtype=float)
-    q = np.asarray(ponto, dtype=float)
-    ab = p2 - p1
-    t = np.clip(np.dot(q - p1, ab) / np.dot(ab, ab), 0.0, 1.0)
-    return float(np.linalg.norm(q - (p1 + t * ab)))
 
 
 def _pontos_validos(pontos, minimo):
@@ -117,67 +94,6 @@ def carregar_zonas(camera_id, caminho=None):
     return zonas
 
 
-# Tripwire desativado temporariamente — foco em ROI
-# def _evento_para_travessia(direcao_tripwire, lado_antes, lado_depois):
-#     """Decide o tipo de evento ENTROU/SAIU a partir da direção do tripwire e da transição."""
-#     lado_entrada = 1 if direcao_tripwire == 'entrada' else -1
-#     if lado_depois == lado_entrada and lado_antes != lado_entrada:
-#         return 'ENTROU'
-#     return 'SAIU'
-#
-#
-# def verificar_tripwires(tracks, zonas, estado, track_states, agora=None, frame_idx=0):
-#     """Verifica travessias de tripwire por transição de lado (sem posição fixa)."""
-#     if agora is None:
-#         agora = time.time()
-#     eventos = []
-#     for tid, xyxy, _conf in tracks:
-#         st = track_states.setdefault(tid, {'frames_vistos': 0, 'ultimo_frame_visto': frame_idx,
-#                                          'crossed': set(), 'posicoes': {}})
-#         st['frames_vistos'] += 1
-#         st['ultimo_frame_visto'] = frame_idx
-#         p = _bottom_center(xyxy)
-#         for zona in zonas:
-#             if zona['tipo'] != 'tripwire':
-#                 continue
-#             zona_id = zona['id']
-#             p1, p2 = zona['pontos'][0], zona['pontos'][1]
-#             lado = _lado(p1, p2, p)
-#             pos = st['posicoes']
-#             pos_z = pos.setdefault(zona_id, {'lado_anterior': lado})
-#             lado_anterior = pos_z['lado_anterior']
-#             if lado == 0:
-#                 lado = lado_anterior
-#             if st['frames_vistos'] == 1:
-#                 pos_z['lado_anterior'] = lado
-#                 continue
-#             if lado != lado_anterior:
-#                 dist = _dist_ponto_segmento(p1, p2, p)
-#                 if zona_id not in st['crossed']:
-#                     if st['frames_vistos'] >= DEBOUNCE_FRAMES:
-#                         tipo = _evento_para_travessia(zona['direcao'], lado_anterior, lado)
-#                         est_z = estado.setdefault(zona_id, {'ocupacao': 0, 'entradas': 0, 'saidas': 0, 'ultima_ocupacao_ts': None})
-#                         if tipo == 'ENTROU':
-#                             est_z['entradas'] += 1
-#                         else:
-#                             est_z['saidas'] += 1
-#                         st['crossed'].add(zona_id)
-#                         eventos.append((tipo, zona_id, tid, agora))
-#                 else:
-#                     lado_entrada = 1 if zona['direcao'] == 'entrada' else -1
-#                     if lado == -lado_entrada and dist > HYSTERESIS_PX:
-#                         tipo = _evento_para_travessia(zona['direcao'], lado_anterior, lado)
-#                         est_z = estado.setdefault(zona_id, {'ocupacao': 0, 'entradas': 0, 'saidas': 0, 'ultima_ocupacao_ts': None})
-#                         if tipo == 'ENTROU':
-#                             est_z['entradas'] += 1
-#                         else:
-#                             est_z['saidas'] += 1
-#                         st['crossed'].discard(zona_id)
-#                         eventos.append((tipo, zona_id, tid, agora))
-#             pos_z['lado_anterior'] = lado
-#     return eventos
-
-
 def podar_track_states(track_states, frame_idx):
     """Remove tracks que não apareceram há mais de PRUNE_FRAMES frames."""
     for tid in list(track_states):
@@ -195,6 +111,14 @@ def _area_roi(zona):
     return None
 
 
+@lru_cache(maxsize=64)
+def _mascara_roi(h, w, pontos):
+    """Máscara do polígono por forma/pontos — o ROI não muda a cada frame."""
+    mascara = np.zeros((h, w), dtype=np.uint8)
+    cv2.fillPoly(mascara, [np.array(pontos, dtype=np.int32)], 1)
+    return mascara, int(mascara.sum())
+
+
 def calcular_intersecao_area_roi(caixas, roi_pontos, frame_shape, modo='base'):
     """
     Calcula a interseção entre as regiões ocupadas pelas pessoas e a área do ROI:
@@ -203,15 +127,13 @@ def calcular_intersecao_area_roi(caixas, roi_pontos, frame_shape, modo='base'):
         pct_ocupada: percentual (0.0 a 100.0) da área do ROI coberta por pessoas.
         area_ocupada_px: quantidade de pixels de interseção.
         area_roi_px: quantidade total de pixels do ROI.
-        mascara_intersecao: máscara binária uint8 (H, W) da interseção.
+        mascara_intersecao: máscara booleana (H, W) da interseção.
     """
     h, w = frame_shape[:2]
-    roi_mask = np.zeros((h, w), dtype=np.uint8)
-    roi_pts = np.array(roi_pontos, dtype=np.int32)
-    cv2.fillPoly(roi_mask, [roi_pts], 1)
-    area_roi_px = int(roi_mask.sum())
+    pontos_chave = tuple((int(p[0]), int(p[1])) for p in roi_pontos)
+    roi_mask, area_roi_px = _mascara_roi(h, w, pontos_chave)
     if area_roi_px == 0:
-        return 0.0, 0, 0, np.zeros((h, w), dtype=np.uint8)
+        return 0.0, 0, 0, np.zeros((h, w), dtype=bool)
 
     pessoas_mask = np.zeros((h, w), dtype=np.uint8)
     for _tid, (x1, y1, x2, y2), _conf in caixas:
@@ -224,7 +146,7 @@ def calcular_intersecao_area_roi(caixas, roi_pontos, frame_shape, modo='base'):
         else:
             cv2.rectangle(pessoas_mask, (x1, y1), (x2, y2), 1, -1)
 
-    intersecao = np.logical_and(pessoas_mask, roi_mask).astype(np.uint8)
+    intersecao = np.logical_and(pessoas_mask, roi_mask)
     area_ocupada_px = int(intersecao.sum())
     pct_ocupada = 100.0 * (area_ocupada_px / area_roi_px)
     return pct_ocupada, area_ocupada_px, area_roi_px, intersecao
@@ -284,8 +206,10 @@ def atualizar_ocupacao(tracks, zonas, estado, agora=None, track_states=None, fra
         est_z['ocupacao'] = max(0, min(bruta, capacidade))
 
         # Cálculo da Interseção de Área: Área(Objeto) ∩ Área(ROI)
-        pct, _area_px, _roi_px, _mask = calcular_intersecao_area_roi(tracks, pontos_roi, frame_shape, modo='base')
+        pct, _area_px, _roi_px, mascara = calcular_intersecao_area_roi(
+            tracks, pontos_roi, frame_shape, modo='base')
         est_z['pct_area'] = pct
+        est_z['mascara_intersecao'] = mascara
 
         if bruta > 0:
             est_z['ultima_ocupacao_ts'] = agora

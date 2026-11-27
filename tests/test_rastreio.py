@@ -6,16 +6,37 @@ import rastreio
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-class _BoxesFalso:
+class _TensorFalso:
+    def __init__(self, valores):
+        self.valores = valores
+
+    def cpu(self):
+        return self
+
+    def tolist(self):
+        return self.valores
+
+
+class _BoxesSemId:
     id = None
+    xyxy = _TensorFalso([[1, 2, 3, 4]])
+    conf = _TensorFalso([0.9])
 
 
-class _ResultFalso:
-    boxes = _BoxesFalso()
+class _ResultSemCaixas:
+    boxes = None
+
+
+class _ResultSemId:
+    boxes = _BoxesSemId()
 
 
 def test_extrair_caixas_guard():
-    assert rastreio.extrair_caixas(_ResultFalso()) == []
+    assert rastreio.extrair_caixas(_ResultSemCaixas()) == []
+
+
+def test_extrair_caixas_sem_id_mantem_pessoas():
+    assert rastreio.extrair_caixas(_ResultSemId()) == [(-1, [1, 2, 3, 4], 0.9)]
 
 
 def test_ids_efemeros(caminho_modelo, caminho_video_amostra):

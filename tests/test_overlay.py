@@ -33,6 +33,17 @@ def test_desenha_caixas_filtra_fora_do_roi():
     assert frame.any(), "Caixa deveria ser desenhada para pessoa dentro do ROI"
 
 
+def test_desenhar_rois_reaproveita_mascara():
+    frame = numpy.zeros((480, 640, 3), dtype=numpy.uint8)
+    zonas = [{'id': 'hall', 'tipo': 'roi',
+              'pontos': [[100, 100], [200, 100], [200, 200], [100, 200]]}]
+    mascara = numpy.zeros((480, 640), dtype=bool)
+    mascara[120:150, 120:150] = True
+    overlay.desenhar_rois(frame, zonas, estado={'hall': {'mascara_intersecao': mascara}})
+    assert frame[130, 130][2] > 50 and frame[130, 130][0] == 0
+    assert not frame[0, 300].any(), 'máscara booleana não pode colorir linhas inteiras'
+
+
 def test_sem_apis_de_escrita():
     caminho = os.path.join(RAIZ, 'overlay.py')
     with open(caminho, encoding='utf-8') as arquivo:
