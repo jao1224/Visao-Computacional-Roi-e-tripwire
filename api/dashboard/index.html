@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ocupação — Controle de Fluxo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #12161f;
+      --panel-2: #171c27;
+      --line: #232a3a;
+      --text: #e8ecf4;
+      --muted: #8b95a9;
+      --accent: #ffb454;
+      --accent-2: #4cc2ff;
+      --ok: #3ddc97;
+      --danger: #ff6b6b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(76,194,255,.06), transparent),
+        linear-gradient(180deg, #0b0e14 0%, #0d1118 100%);
+      color: var(--text);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      min-height: 100vh;
+    }
+    .mono { font-family: 'IBM Plex Mono', monospace; }
+
+    /* ---- header ---- */
+    header {
+      display: flex; align-items: baseline; gap: 1rem;
+      padding: 1.4rem 2rem 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+    header h1 {
+      margin: 0; font-size: 1.3rem; font-weight: 700; letter-spacing: .02em;
+    }
+    header h1 span { color: var(--accent); }
+    #status {
+      font-size: .78rem; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--muted);
+    }
+    #status.conectado { color: var(--ok); }
+    .clock {
+      margin-left: auto; font-size: .8rem; color: var(--muted);
+    }
+
+    main { padding: 1.5rem 2rem 3rem; max-width: 1400px; margin: 0 auto; }
+
+    .section-label {
+      display: flex; align-items: center; gap: .6rem;
+      font-size: .72rem; letter-spacing: .18em; text-transform: uppercase;
+      color: var(--muted); margin: 1.8rem 0 1rem;
+    }
+    .section-label::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+    /* ---- cards ao vivo ---- */
+    #zonas {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+    .zona-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 1.1rem 1.2rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color .3s;
+    }
+    .zona-card:hover { border-color: #33405c; }
+    .zona-card::before {
+      content: '';
+      position: absolute; inset: 0 0 auto 0; height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      opacity: .7;
+    }
+    .zona-card h2 {
+      font-size: .85rem; font-weight: 500; margin: 0 0 .8rem;
+      color: var(--muted); letter-spacing: .04em; text-transform: uppercase;
+    }
+    .ocupacao {
+      font-size: 3rem; font-weight: 700; line-height: 1;
+      background: linear-gradient(180deg, #fff, #b9c4d8);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .ocupacao small { font-size: .95rem; font-weight: 400; color: var(--muted); -webkit-text-fill-color: var(--muted); }
+    .meta-row {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin-top: .6rem; font-size: .78rem; color: var(--muted);
+    }
+    .pct-val { color: var(--accent-2); font-weight: 600; }
+    .barra-bg {
+      background: #1c2333; border-radius: 3px; height: 6px; margin: .9rem 0 .5rem;
+      overflow: hidden; border: 1px solid var(--line);
+    }
+    .barra {
+      height: 100%; border-radius: 3px;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      transition: width .6s ease;
+    }
+    .frescor {
+      display: flex; align-items: center; gap: .4rem;
+      font-size: .7rem; color: var(--muted); margin-top: .4rem;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+    .frescor::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--ok); animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+    .zona-card.stale::before { background: var(--danger); }
+    .zona-card.stale .ocupacao { -webkit-text-fill-color: var(--danger); }
+    .zona-card.stale .barra { background: var(--danger); }
+    .zona-card.stale .frescor { color: var(--danger); }
+    .zona-card.stale .frescor::before { background: var(--danger); animation: none; }
+
+    /* ---- filtros ---- */
+    .filtros {
+      display: flex; flex-wrap: wrap; gap: .8rem; align-items: flex-end;
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 10px; padding: 1rem 1.2rem; margin-bottom: 1rem;
+    }
+    .filtros label {
+      display: flex; flex-direction: column; gap: .35rem;
+      font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+    }
+    select, input[type="datetime-local"] {
+      padding: .5rem .6rem; background: var(--panel-2);
+      border: 1px solid var(--line); border-radius: 6px;
+      color: var(--text); font-family: 'Space Grotesk', sans-serif; font-size: .88rem;
+      outline: none;
+    }
+    select:focus, input:focus { border-color: var(--accent-2); }
+    input[type="datetime-local"] { color-scheme: dark; }
+    button {
+      padding: .55rem 1.3rem; background: var(--accent); color: #1a1208;
+      border: none; border-radius: 6px; font-weight: 700; font-size: .85rem;
+      cursor: pointer; font-family: 'Space Grotesk', sans-serif;
+      letter-spacing: .03em; transition: transform .15s, box-shadow .15s;
+    }
+    button:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(255,180,84,.3); }
+    button:active { transform: translateY(0); }
+
+    /* ---- gráficos ---- */
+    .chart-panel {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 10px; padding: 1.4rem;
+    }
+    .grid-2 {
+      display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;
+    }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    .chart-title {
+      font-size: .78rem; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--muted); margin: 0 0 1rem;
+    }
+    footer {
+      padding: 1rem 2rem; border-top: 1px solid var(--line);
+      font-size: .7rem; color: var(--muted); letter-spacing: .05em;
+      display: flex; justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>OCUPAÇÃO<span>/</span>CONTROLE</h1>
+    <div id="status">Conectando…</div>
+    <div class="clock mono" id="clock"></div>
+  </header>
+
+  <main>
+    <div class="section-label">Ao vivo — por zona</div>
+    <div id="zonas"></div>
+
+    <div class="section-label">Séries temporais</div>
+    <div class="filtros">
+      <label>Zona <select id="zona-select"></select></label>
+      <label>Granularidade
+        <select id="gran-select">
+          <option value="minute">Minuto</option>
+          <option value="hour" selected>Hora</option>
+          <option value="day">Dia</option>
+        </select>
+      </label>
+      <label>Início <input type="datetime-local" id="inicio-input"></label>
+      <label>Fim <input type="datetime-local" id="fim-input"></label>
+      <button onclick="atualizarSeries()">Consultar</button>
+    </div>
+    <div class="grid-2">
+      <div class="chart-panel">
+        <p class="chart-title">Ocupação média — série</p>
+        <canvas id="chart-series"></canvas>
+      </div>
+      <div class="chart-panel">
+        <p class="chart-title">Distribuição de área ocupada</p>
+        <canvas id="chart-hist"></canvas>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span>Analytics de Fluxo — dados 100% agregados, sem identificação de pessoas (LGPD art. 12 §2º)</span>
+    <span class="mono" id="footer-fresh">—</span>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="/dashboard/app.js"></script>
+  <script>
+    const STALE_LIMITE = 10000;
+    let ultimaMsg = Date.now();
+
+    function conectar() {
+      const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+      const ws = new WebSocket(`${proto}://${location.host}/ws`);
+      ws.onopen = () => {
+        document.getElementById('status').textContent = '● AO VIVO';
+        document.getElementById('status').className = 'conectado';
+      };
+      ws.onmessage = (e) => {
+        ultimaMsg = Date.now();
+        renderizar(JSON.parse(e.data));
+      };
+      ws.onclose = () => {
+        document.getElementById('status').textContent = '○ reconectando';
+        document.getElementById('status').className = '';
+        setTimeout(conectar, 3000);
+      };
+    }
+
+    function renderizar(zonas) {
+      const container = document.getElementById('zonas');
+      zonas.forEach(z => {
+        let card = document.getElementById('zona-' + z.zona_id);
+        if (!card) {
+          card = document.createElement('div');
+          card.className = 'zona-card';
+          card.id = 'zona-' + z.zona_id;
+          container.appendChild(card);
+        }
+        const pct = Math.min(z.pct_area_media, 100).toFixed(1);
+        const janela = z.janela_fim ? new Date(z.janela_fim) : null;
+        const idade = janela ? Math.max(0, Math.round((Date.now() - janela) / 1000)) : null;
+        const frescor = idade !== null ? `janela fechada há ${idade}s` : '—';
+        card.innerHTML = `
+          <h2>${z.nome || z.codigo_zona}</h2>
+          <div class="ocupacao">${Math.round(z.ocupacao_media)}<small> pessoas</small></div>
+          <div class="meta-row">
+            <span>área ocupada</span>
+            <span class="pct-val">${pct}%</span>
+          </div>
+          <div class="barra-bg"><div class="barra" style="width:${pct}%"></div></div>
+          <div class="frescor" data-janela="${z.janela_fim || ''}">${frescor}</div>
+        `;
+      });
+    }
+
+    setInterval(() => {
+      const semUpdate = Date.now() - ultimaMsg > STALE_LIMITE;
+      document.querySelectorAll('.zona-card').forEach(c => {
+        c.classList.toggle('stale', semUpdate);
+        if (semUpdate) {
+          const f = c.querySelector('.frescor');
+          if (f) f.textContent = '⚠ dados desatualizados';
+        }
+      });
+      document.getElementById('footer-fresh').textContent =
+        semUpdate ? '⚠ sem atualização' : '● em tempo real';
+    }, 1000);
+
+    setInterval(() => {
+      const agora = new Date();
+      document.getElementById('clock').textContent =
+        agora.toLocaleTimeString('pt-BR') + ' · ' +
+        agora.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' });
+    }, 1000);
+
+    conectar();
+  </script>
+</body>
+</html>
