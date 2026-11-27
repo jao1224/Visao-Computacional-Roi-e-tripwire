@@ -101,7 +101,14 @@ Plans:
   3. Cada acesso à API gera log com IP/data/hora/ação (mínimo funcional) e logs são retidos exatamente 6 meses, sob sigilo
   4. Nenhum endpoint da API expõe dado por-pessoa (auditando rotas e respostas)
 
-**Plans**: TBD
+**Plans**: 3 planned
+
+**Wave 1**
+- [ ] 04-01-PLAN.md — Fundação: dependências, tabela logs_acesso_api, app FastAPI + middleware de acesso
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 04-02-PLAN.md — 5 endpoints somente-leitura de métricas + schemas Pydantic + auditoria negativa
+- [ ] 04-03-PLAN.md — config/ttl.yaml + scripts/purge_ttl.py (90d métricas, 180d logs) + testes
 
 ### Phase 5: Dashboard web de ocupação e séries
 
