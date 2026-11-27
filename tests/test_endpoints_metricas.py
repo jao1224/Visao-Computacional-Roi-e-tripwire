@@ -51,6 +51,16 @@ def test_series_retorna_json_valido():
     _sem_campos_vetados(dados)
 
 
+def test_histograma_respeita_periodo_e_mostra_faixas_vazias():
+    cliente = _client()
+    resp = cliente.get("/metricas/histograma?zona_id=1")
+    assert resp.status_code == 200
+    assert [i["faixa"] for i in resp.json()] == ["0-25%", "25-50%", "50-75%", "75-100%"]
+
+    futuro = cliente.get("/metricas/histograma?zona_id=1&inicio=2099-01-01T00:00:00Z")
+    assert all(i["contagem"] == 0 for i in futuro.json())
+
+
 def test_histograma_retorna_json_valido():
     resp = _client().get("/metricas/histograma?zona_id=1")
     assert resp.status_code == 200

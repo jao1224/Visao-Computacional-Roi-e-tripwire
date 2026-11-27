@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <link rel="icon" href="data:,">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ocupação — Controle de Fluxo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -186,8 +187,8 @@
       <label>Zona <select id="zona-select"></select></label>
       <label>Granularidade
         <select id="gran-select">
-          <option value="minute">Minuto</option>
-          <option value="hour" selected>Hora</option>
+          <option value="minute" selected>Minuto</option>
+          <option value="hour">Hora</option>
           <option value="day">Dia</option>
         </select>
       </label>
@@ -217,6 +218,7 @@
   <script>
     const STALE_LIMITE = 10000;
     let ultimaMsg = Date.now();
+    let janelasVistas = '';
 
     function conectar() {
       const proto = location.protocol === 'https:' ? 'wss' : 'ws';
@@ -227,7 +229,15 @@
       };
       ws.onmessage = (e) => {
         ultimaMsg = Date.now();
-        renderizar(JSON.parse(e.data));
+        const zonas = JSON.parse(e.data);
+        renderizar(zonas);
+        // Nova janela fechada no banco: redesenha série e histograma sem esperar o botão.
+        const assinatura = zonas.map(z => `${z.zona_id}:${z.janela_fim}`).join('|');
+        if (zonas.length && assinatura !== janelasVistas
+            && document.getElementById('zona-select').value) {
+          janelasVistas = assinatura;
+          atualizarSeries();
+        }
       };
       ws.onclose = () => {
         document.getElementById('status').textContent = '○ reconectando';
@@ -244,37 +254,57 @@
           card = document.createElement('div');
           card.className = 'zona-card';
           card.id = 'zona-' + z.zona_id;
+          card.innerHTML = `
+            <h2></h2>
+            <div class="ocupacao">0<small> pessoas na janela</small></div>
+            <div class="meta-row">
+              <span>média <span class="media-val">0,00</span> · área</span>
+              <span class="pct-val"></span>
+            </div>
+            <div class="barra-bg"><div class="barra"></div></div>
+            <div class="frescor"></div>
+          `;
           container.appendChild(card);
         }
         const pct = Math.min(z.pct_area_media, 100).toFixed(1);
-        const janela = z.janela_fim ? new Date(z.janela_fim) : null;
-        const idade = janela ? Math.max(0, Math.round((Date.now() - janela) / 1000)) : null;
-        const frescor = idade !== null ? `janela fechada há ${idade}s` : '—';
-        card.innerHTML = `
-          <h2>${z.nome || z.codigo_zona}</h2>
-          <div class="ocupacao">${Math.round(z.ocupacao_media)}<small> pessoas</small></div>
-          <div class="meta-row">
-            <span>área ocupada</span>
-            <span class="pct-val">${pct}%</span>
-          </div>
-          <div class="barra-bg"><div class="barra" style="width:${pct}%"></div></div>
-          <div class="frescor" data-janela="${z.janela_fim || ''}">${frescor}</div>
-        `;
+        card.querySelector('h2').textContent = z.nome || z.codigo_zona;
+        card.querySelector('.ocupacao').firstChild.nodeValue = z.ocupacao_maxima;
+        card.querySelector('.ocupacao small').textContent =
+          z.ocupacao_maxima === 1 ? ' pessoa na janela' : ' pessoas na janela';
+        card.querySelector('.media-val').textContent =
+          (z.ocupacao_media || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        card.querySelector('.pct-val').textContent = `${pct}%`;
+        card.querySelector('.barra').style.width = `${pct}%`;
+        card.querySelector('.frescor').dataset.janela = z.janela_fim || '';
       });
+      atualizarFrescor();
     }
 
-    setInterval(() => {
-      const semUpdate = Date.now() - ultimaMsg > STALE_LIMITE;
+    // A janela fecha a cada DB_JANELA_SEGUNDOS (60 s); tolera duas janelas.
+    const STALE_DADOS_SEG = 120;
+    function atualizarFrescor() {
+      const semConexao = Date.now() - ultimaMsg > STALE_LIMITE;
+      let dadosVelhos = false;
       document.querySelectorAll('.zona-card').forEach(c => {
-        c.classList.toggle('stale', semUpdate);
-        if (semUpdate) {
-          const f = c.querySelector('.frescor');
-          if (f) f.textContent = '⚠ dados desatualizados';
-        }
+        const f = c.querySelector('.frescor');
+        const stamp = f && f.dataset.janela;
+        const idade = stamp
+          ? Math.max(0, Math.round((Date.now() - new Date(stamp)) / 1000))
+          : null;
+        const velho = idade === null || idade > STALE_DADOS_SEG;
+        const stale = semConexao || velho;
+        c.classList.toggle('stale', stale);
+        dadosVelhos = dadosVelhos || velho;
+        if (f) f.textContent = stale
+          ? (semConexao ? '⚠ sem conexão'
+            : stamp ? `⚠ último dado ${new Date(stamp).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}`
+            : '⚠ sem janela')
+          : `janela fechada há ${idade}s`;
       });
       document.getElementById('footer-fresh').textContent =
-        semUpdate ? '⚠ sem atualização' : '● em tempo real';
-    }, 1000);
+        semConexao ? '⚠ sem conexão' : (dadosVelhos ? '⚠ dados desatualizados' : '● em tempo real');
+    }
+    setInterval(atualizarFrescor, 1000);
 
     setInterval(() => {
       const agora = new Date();

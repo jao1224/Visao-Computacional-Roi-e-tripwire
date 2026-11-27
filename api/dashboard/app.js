@@ -2,6 +2,8 @@
 
 let chartSerie = null;
 let chartHist = null;
+let filtroManual = false;
+const local = d => d.toLocaleString('sv-SE').replace(' ', 'T').slice(0, 16);
 
 async function carregarZonas() {
   const resp = await fetch('/config/zonas');
@@ -16,15 +18,22 @@ async function carregarZonas() {
   });
 }
 
+function paramsPeriodo(zona) {
+  const params = new URLSearchParams({ zona_id: zona });
+  // Sem filtro manual, "fim" acompanha o relógio: janela nova não pode ficar fora da série.
+  if (!filtroManual) document.getElementById('fim-input').value = local(new Date());
+  const inicio = document.getElementById('inicio-input').value;
+  const fim = document.getElementById('fim-input').value;
+  if (inicio) params.set('inicio', new Date(inicio).toISOString());
+  if (filtroManual && fim) params.set('fim', new Date(fim).toISOString());
+  return params;
+}
+
 async function atualizarSeries() {
   const zona = document.getElementById('zona-select').value;
   const gran = document.getElementById('gran-select').value;
-  const inicio = document.getElementById('inicio-input').value;
-  const fim = document.getElementById('fim-input').value;
-
-  const params = new URLSearchParams({ zona_id: zona, granularidade: gran });
-  if (inicio) params.set('inicio', new Date(inicio).toISOString());
-  if (fim) params.set('fim', new Date(fim).toISOString());
+  const params = paramsPeriodo(zona);
+  params.set('granularidade', gran);
 
   const resp = await fetch(`/metricas/series?${params}`);
   const dados = await resp.json();
@@ -60,7 +69,7 @@ async function atualizarSeries() {
 }
 
 async function atualizarHistograma(zona) {
-  const resp = await fetch(`/metricas/histograma?zona_id=${zona}`);
+  const resp = await fetch(`/metricas/histograma?${paramsPeriodo(zona)}`);
   const dados = await resp.json();
 
   const ctx = document.getElementById('chart-hist').getContext('2d');
@@ -92,11 +101,11 @@ async function atualizarHistograma(zona) {
 // Inicializa ao carregar a página
 document.addEventListener('DOMContentLoaded', async () => {
   await carregarZonas();
-  // Preenche data fim com agora e início com 24h atrás como padrão
+  // datetime-local é hora local: preencher com UTC deslocaria o filtro em 3h.
   const agora = new Date();
-  const ontemStr = new Date(agora - 86400000).toISOString().slice(0, 16);
-  const agoraStr = agora.toISOString().slice(0, 16);
-  document.getElementById('inicio-input').value = ontemStr;
-  document.getElementById('fim-input').value = agoraStr;
+  document.getElementById('inicio-input').value = local(new Date(agora - 86400000));
+  document.getElementById('fim-input').value = local(agora);
+  ['inicio-input', 'fim-input'].forEach(id =>
+    document.getElementById(id).addEventListener('change', () => { filtroManual = true; }));
   await atualizarSeries();
 });

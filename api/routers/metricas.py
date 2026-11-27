@@ -15,39 +15,33 @@ def ocupacao_atual(zona_id: Optional[int] = None):
     """Ocupação mais recente por zona."""
     with conexao() as conn:
         with conn.cursor() as cur:
-            if zona_id:
-                cur.execute(
-                    """
-                    SELECT DISTINCT ON (m.zona_id)
-                        m.zona_id, z.codigo_zona, m.ocupacao_media, m.pct_area_media,
-                        m.janela_inicio, m.janela_fim
+            cur.execute(
+                """
+                SELECT z.id, z.codigo_zona, m.ocupacao_media, m.ocupacao_maxima,
+                       m.pct_area_media, m.janela_inicio, m.janela_fim
+                FROM zonas z
+                CROSS JOIN LATERAL (
+                    SELECT ocupacao_media, ocupacao_maxima, pct_area_media, janela_inicio, janela_fim
                     FROM metricas_fluxo_zona m
-                    JOIN zonas z ON z.id = m.zona_id
-                    WHERE m.zona_id = %s
-                    ORDER BY m.zona_id, m.janela_fim DESC
-                    """,
-                    (zona_id,),
-                )
-            else:
-                cur.execute(
-                    """
-                    SELECT DISTINCT ON (m.zona_id)
-                        m.zona_id, z.codigo_zona, m.ocupacao_media, m.pct_area_media,
-                        m.janela_inicio, m.janela_fim
-                    FROM metricas_fluxo_zona m
-                    JOIN zonas z ON z.id = m.zona_id
-                    ORDER BY m.zona_id, m.janela_fim DESC
-                    """
-                )
+                    WHERE m.zona_id = z.id
+                    ORDER BY janela_fim DESC
+                    LIMIT 1
+                ) m
+                WHERE (%s::int IS NULL OR z.id = %s)
+                ORDER BY z.id
+                """,
+                (zona_id, zona_id),
+            )
             rows = cur.fetchall()
     return [
         OcupacaoAtual(
             zona_id=r[0],
             codigo_zona=r[1],
             ocupacao_media=r[2] or 0.0,
-            pct_area_media=r[3] or 0.0,
-            janela_inicio=r[4],
-            janela_fim=r[5],
+            ocupacao_maxima=r[3] or 0,
+            pct_area_media=r[4] or 0.0,
+            janela_inicio=r[5],
+            janela_fim=r[6],
         )
         for r in rows
     ]
@@ -89,8 +83,12 @@ def series_temporais(
 
 
 @router.get("/histograma", response_model=list[ItemHistograma])
-def histograma_ocupacao(zona_id: int):
-    """Distribuição da ocupação em faixas percentuais."""
+def histograma_ocupacao(
+    zona_id: int,
+    inicio: Optional[datetime] = None,
+    fim: Optional[datetime] = None,
+):
+    """Distribuição da ocupação em faixas percentuais, no mesmo período da série."""
     with conexao() as conn:
         with conn.cursor() as cur:
             cur.execute(
@@ -105,10 +103,14 @@ def histograma_ocupacao(zona_id: int):
                     COUNT(*) AS contagem
                 FROM metricas_fluxo_zona
                 WHERE zona_id = %s
+                  AND (%s::timestamptz IS NULL OR janela_inicio >= %s)
+                  AND (%s::timestamptz IS NULL OR janela_fim <= %s)
                 GROUP BY faixa
-                ORDER BY faixa
                 """,
-                (zona_id,),
+                (zona_id, inicio, inicio, fim, fim),
             )
             rows = cur.fetchall()
-    return [ItemHistograma(faixa=r[0], contagem=r[1]) for r in rows]
+    contagens = dict(rows)
+    # Faixas vazias também aparecem: "0-25%" é o rótulo, não 0,25% de ocupação.
+    return [ItemHistograma(faixa=f, contagem=contagens.get(f, 0))
+            for f in ("0-25%", "25-50%", "50-75%", "75-100%")]
