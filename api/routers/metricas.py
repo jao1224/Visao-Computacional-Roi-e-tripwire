@@ -4,7 +4,7 @@ from datetime import datetime
 
 from fastapi import APIRouter, Query
 
-from api.db import get_conn
+from api.db import conexao
 from api.schemas import OcupacaoAtual, PontoSerie, ItemHistograma
 
 router = APIRouter(prefix="/metricas", tags=["metricas"])
@@ -13,8 +13,7 @@ router = APIRouter(prefix="/metricas", tags=["metricas"])
 @router.get("/ocupacao", response_model=list[OcupacaoAtual])
 def ocupacao_atual(zona_id: Optional[int] = None):
     """Ocupação mais recente por zona."""
-    conn = get_conn()
-    try:
+    with conexao() as conn:
         with conn.cursor() as cur:
             if zona_id:
                 cur.execute(
@@ -41,8 +40,6 @@ def ocupacao_atual(zona_id: Optional[int] = None):
                     """
                 )
             rows = cur.fetchall()
-    finally:
-        conn.close()
     return [
         OcupacaoAtual(
             zona_id=r[0],
@@ -64,8 +61,7 @@ def series_temporais(
     fim: Optional[datetime] = None,
 ):
     """Séries temporais agregadas por granularidade."""
-    conn = get_conn()
-    try:
+    with conexao() as conn:
         with conn.cursor() as cur:
             cur.execute(
                 """
@@ -81,8 +77,6 @@ def series_temporais(
                 (granularidade, zona_id, inicio, inicio, fim, fim),
             )
             rows = cur.fetchall()
-    finally:
-        conn.close()
     return [
         PontoSerie(
             periodo=r[0],
@@ -97,17 +91,16 @@ def series_temporais(
 @router.get("/histograma", response_model=list[ItemHistograma])
 def histograma_ocupacao(zona_id: int):
     """Distribuição da ocupação em faixas percentuais."""
-    conn = get_conn()
-    try:
+    with conexao() as conn:
         with conn.cursor() as cur:
             cur.execute(
                 """
                 SELECT
                     CASE
-                        WHEN pct_area_media < 25  THEN '0-25%'
-                        WHEN pct_area_media < 50  THEN '25-50%'
-                        WHEN pct_area_media < 75  THEN '50-75%'
-                        ELSE '75-100%'
+                        WHEN pct_area_media < 25  THEN '0-25%%'
+                        WHEN pct_area_media < 50  THEN '25-50%%'
+                        WHEN pct_area_media < 75  THEN '50-75%%'
+                        ELSE '75-100%%'
                     END AS faixa,
                     COUNT(*) AS contagem
                 FROM metricas_fluxo_zona
@@ -118,6 +111,4 @@ def histograma_ocupacao(zona_id: int):
                 (zona_id,),
             )
             rows = cur.fetchall()
-    finally:
-        conn.close()
     return [ItemHistograma(faixa=r[0], contagem=r[1]) for r in rows]
