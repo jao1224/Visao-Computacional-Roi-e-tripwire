@@ -86,3 +86,15 @@ CREATE TABLE IF NOT EXISTS dwell_agregado_zona (
 );
 
 CREATE INDEX IF NOT EXISTS idx_dwell_janela ON dwell_agregado_zona(zona_id, janela_inicio);
+
+-- Logs de acesso à API (Marco Civil art. 15 — reter 180 dias, sob sigilo)
+-- NUNCA expor publicamente
+CREATE TABLE IF NOT EXISTS logs_acesso_api (
+    id BIGSERIAL PRIMARY KEY,
+    ip VARCHAR(45) NOT NULL,
+    data_hora TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    metodo VARCHAR(10) NOT NULL,
+    caminho VARCHAR(255) NOT NULL,
+    status_http SMALLINT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_logs_data_hora ON logs_acesso_api(data_hora);
