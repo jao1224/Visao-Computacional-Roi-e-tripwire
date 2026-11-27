@@ -1,0 +1,19 @@
+# Retenção de dados por tipo (decisão de negócio 2026-11-27)
+# Métricas: 90 dias (decisão de negócio, sem requisito legal)
+# Logs de acesso: 180 dias fixos (Marco Civil art. 15 — 6 meses)
+metricas_fluxo_zona:
+  tabela: metricas_fluxo_zona
+  coluna: criado_em
+  ttl_dias: 90
+heatmap_densidade_camada:
+  tabela: heatmap_densidade_camada
+  coluna: criado_em
+  ttl_dias: 90
+dwell_agregado_zona:
+  tabela: dwell_agregado_zona
+  coluna: criado_em
+  ttl_dias: 90
+logs_acesso_api:
+  tabela: logs_acesso_api
+  coluna: data_hora
+  ttl_dias: 180
