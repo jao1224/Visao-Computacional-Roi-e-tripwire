@@ -15,7 +15,7 @@ CHAVES_VETADAS = ('track_id', 'session_id', 'id_rastreio_local', 'embedding', 'r
 
 SQL_METRICAS = """
     INSERT INTO metricas_fluxo_zona
-        (zona_id, janela_inicio, janela_fim, ocupacao_media, pct_area_media)
+        (zona_id, janela_inicio, janela_fim, ocupacao_media, pct_area_media, ocupacao_maxima)
     VALUES %s
     ON CONFLICT (zona_id, janela_inicio, janela_fim) DO NOTHING
 """
@@ -98,7 +98,7 @@ class BatchWriter(threading.Thread):
                 print(f'[Aviso] Lote {batch_id}: zona(s) não cadastrada(s) ignorada(s): {sorted(desconhecidas)}')
             values = [
                 (mapa[ev['codigo_zona']], ev['janela_inicio'], ev['janela_fim'],
-                 ev['ocupacao_media'], ev['pct_area_media'])
+                 ev['ocupacao_media'], ev['pct_area_media'], ev['ocupacao_maxima'])
                 for ev in lote if ev['codigo_zona'] in mapa
             ]
             if values:

@@ -16,6 +16,7 @@ EVENTO_VALIDO = {
     'janela_inicio': '2026-10-28T10:00:00+00:00',
     'janela_fim': '2026-10-28T10:01:00+00:00',
     'ocupacao_media': 3.0,
+    'ocupacao_maxima': 4,
     'pct_area_media': 12.5,
 }
 
@@ -45,11 +46,22 @@ def test_agregador_so_devolve_medias_por_janela():
     evento = eventos[0]
     assert evento['codigo_zona'] == 'hall'
     assert evento['ocupacao_media'] == 4.0
+    assert evento['ocupacao_maxima'] == 6
     assert evento['pct_area_media'] == 20.0
     for chave in CHAVES_VETADAS:
         assert chave not in evento
     # valores individuais descartados após o fechamento
     assert janela.dados_por_zona == {}
+
+
+def test_agregador_registra_maximo_quando_pessoa_aparece_pouco():
+    janela = JanelaAgregada(janela_segundos=60)
+    for ocupacao in [1, 0, 0, 0]:
+        janela.adicionar('hall', ocupacao, 12.5)
+
+    evento = janela.fechar_janela()[0]
+    assert evento['ocupacao_media'] == 0.25
+    assert evento['ocupacao_maxima'] == 1
 
 
 def test_agregador_nao_fecha_antes_da_janela():
@@ -120,7 +132,7 @@ def test_writer_troca_codigo_de_zona_pelo_id_numerico(monkeypatch):
 
     assert conn.commitou is True
     assert inseridos['values'] == [
-        (1, EVENTO_VALIDO['janela_inicio'], EVENTO_VALIDO['janela_fim'], 3.0, 12.5)
+        (1, EVENTO_VALIDO['janela_inicio'], EVENTO_VALIDO['janela_fim'], 3.0, 12.5, 4)
     ]
     # zona já existe: o writer nunca cria cadastro por conta própria
     assert not any('INSERT INTO zonas' in sql for sql, _ in cursor.sqls)

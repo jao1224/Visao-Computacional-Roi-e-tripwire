@@ -20,13 +20,17 @@ def _consultar_ocupacao():
         with conn.cursor() as cur:
             cur.execute(
                 """
-                SELECT DISTINCT ON (m.zona_id)
-                    m.zona_id, z.codigo_zona, z.nome,
-                    m.ocupacao_media, m.pct_area_media,
-                    m.janela_fim
-                FROM metricas_fluxo_zona m
-                JOIN zonas z ON z.id = m.zona_id
-                ORDER BY m.zona_id, m.janela_fim DESC
+                SELECT z.id, z.codigo_zona, z.nome,
+                       m.ocupacao_media, m.ocupacao_maxima, m.pct_area_media, m.janela_fim
+                FROM zonas z
+                CROSS JOIN LATERAL (
+                    SELECT ocupacao_media, ocupacao_maxima, pct_area_media, janela_fim
+                    FROM metricas_fluxo_zona m
+                    WHERE m.zona_id = z.id
+                    ORDER BY janela_fim DESC
+                    LIMIT 1
+                ) m
+                ORDER BY z.id
                 """
             )
             return cur.fetchall()
@@ -39,8 +43,9 @@ def _payload(rows):
             "codigo_zona": r[1],
             "nome": r[2],
             "ocupacao_media": float(r[3] or 0),
-            "pct_area_media": float(r[4] or 0),
-            "janela_fim": r[5].isoformat() if r[5] else None,
+            "ocupacao_maxima": int(r[4] or 0),
+            "pct_area_media": float(r[5] or 0),
+            "janela_fim": r[6].isoformat() if r[6] else None,
         }
         for r in rows
     ])

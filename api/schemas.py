@@ -7,6 +7,7 @@ class OcupacaoAtual(BaseModel):
     zona_id: int
     codigo_zona: str
     ocupacao_media: float
+    ocupacao_maxima: int
     pct_area_media: float
     janela_inicio: datetime
     janela_fim: datetime

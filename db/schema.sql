@@ -47,12 +47,18 @@ CREATE TABLE IF NOT EXISTS metricas_fluxo_zona (
     janela_inicio TIMESTAMP WITH TIME ZONE NOT NULL,
     janela_fim TIMESTAMP WITH TIME ZONE NOT NULL,
     ocupacao_media REAL DEFAULT 0.0,
+    ocupacao_maxima INT DEFAULT 0,
     pct_area_media REAL DEFAULT 0.0,
     criado_em TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uq_metricas_zona_janela UNIQUE (zona_id, janela_inicio, janela_fim)
 );
 
+-- Máxima inteira de pessoas na janela; a média sozinha arredonda para 0 quando a pessoa aparece pouco.
+ALTER TABLE metricas_fluxo_zona ADD COLUMN IF NOT EXISTS ocupacao_maxima INT DEFAULT 0;
+
 CREATE INDEX IF NOT EXISTS idx_metricas_tempo ON metricas_fluxo_zona(zona_id, janela_inicio);
+-- /ws e /metricas/ocupacao buscam só a janela mais recente de cada zona.
+CREATE INDEX IF NOT EXISTS idx_metricas_ultima_janela ON metricas_fluxo_zona(zona_id, janela_fim DESC);
 
 -- 4. Heatmap de densidade agregado (célula x janela) — posições efêmeras somadas
 -- NUNCA linha por pessoa. Apenas contadores agregados por grade_x/grade_y.

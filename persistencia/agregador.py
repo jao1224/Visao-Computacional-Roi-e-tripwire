@@ -33,6 +33,7 @@ class JanelaAgregada:
                 'janela_inicio': janela_inicio,
                 'janela_fim': janela_fim,
                 'ocupacao_media': round(sum(ocupacoes) / len(ocupacoes), 3),
+                'ocupacao_maxima': int(round(max(ocupacoes))),
                 'pct_area_media': round(sum(pct_areas) / len(pct_areas), 3) if pct_areas else 0.0,
             })
         self.inicio = agora
