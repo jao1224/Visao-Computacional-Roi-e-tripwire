@@ -1,0 +1,332 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<title>Cálculo de Área e Ocupação por ROI</title>
+<script>
+MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
+            svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  body { font-family: Georgia, 'Times New Roman', serif; font-size: 11pt; line-height: 1.5;
+         margin: 0 auto; max-width: 800px; padding: 24px 40px; color: #111; }
+  h1 { font-size: 20pt; border-bottom: 2px solid #333; padding-bottom: 6px; }
+  h2 { font-size: 14pt; margin-top: 26px; border-bottom: 1px solid #ccc; padding-bottom: 3px; }
+  h3 { font-size: 12pt; }
+  code { font-family: 'DejaVu Sans Mono', monospace; font-size: 9.5pt; background: #f4f4f4;
+          padding: 1px 3px; border-radius: 3px; }
+  pre { background: #f6f6f6; border-left: 3px solid #999; padding: 10px; overflow-x: auto;
+         font-size: 9pt; page-break-inside: avoid; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 10pt;
+           page-break-inside: avoid; }
+  th, td { border: 1px solid #bbb; padding: 5px 8px; text-align: left; }
+  th { background: #eee; }
+  blockquote { border-left: 4px solid #888; margin: 10px 0; padding: 2px 14px; color: #333;
+                background: #fafafa; }
+  h2, h3 { page-break-after: avoid; }
+</style></head><body><h1 id="calculo-de-area-e-ocupacao-por-roi-formulacao-matematica">Cálculo de Área e Ocupação por ROI — Formulação Matemática</h1>
+<p><strong>Projeto:</strong> Visão Computacional para Hotelaria (analytics de fluxo, escopo ROI-only)
+<strong>Implementação:</strong> <code>zona.py</code> — <code>calcular_intersecao_area_roi()</code> (linhas 198–230) e
+<code>atualizar_ocupacao()</code> (linhas 232–300)
+<strong>Data:</strong> 28/10/2026</p>
+<hr />
+<h2 id="1-notacao">1. Notação</h2>
+<p>Seja o domínio da imagem</p>
+<p>$$\Omega = [0,W)\times[0,H)\subset\mathbb{R}^2,$$</p>
+<p>com $W$ e $H$ em pixels. No pipeline, $(W,H) = (1280,720)$ para o vídeo-amostra.</p>
+<p>A <strong>Região de Interesse</strong> (ROI) é um polígono simples</p>
+<p>$$P = \operatorname{pol}(v_1,\dots,v_m),\qquad v_k=(x_k,y_k)\in\Omega,$$</p>
+<p>fornecida no <code>config/zonas.yaml</code>. Para a zona <code>hall</code>, $m=4$ e
+$v_1=(29,182)$, $v_2=(509,6)$, $v_3=(611,429)$, $v_4=(29,429)$.</p>
+<p>Cada detecção $i$ (uma pessoa no frame) produz uma caixa delimitadora
+(<em>bounding box</em>)</p>
+<p>$$B_i = [a_i,b_i]\times[c_i,d_i],\qquad a_i&lt;b_i,\; c_i&lt;d_i,$$</p>
+<p>com altura $h_i = d_i-c_i$.</p>
+<hr />
+<h2 id="2-area-do-roi-formula-do-laco-shoelace">2. Área do ROI — fórmula do laço (shoelace)</h2>
+<p>A área de um polígono simples com vértices na ordem dos lados é</p>
+<p>$$A(P)=\frac{1}{2}\left|\sum_{k=1}^{m}\bigl(x_k y_{k+1}-x_{k+1}y_k\bigr)\right|,\qquad v_{m+1}\equiv v_1. \tag{1}$$</p>
+<p>Para a ROI <code>hall</code>:</p>
+<p>$$A(P) = 182\,373\ \text{px}^2.$$</p>
+<p>Como o frame de calibração é $640\times480 = 307\,200\ \text{px}^2$,
+a ROI ocupa</p>
+<p>$$\frac{A(P)}{640\cdot 480}=59{,}37\%$$</p>
+<p>do frame. Isso é consistente com o <code>zonas_visualizacao.png</code>, que mede exatamente
+$640\times480$.</p>
+<hr />
+<h2 id="3-regiao-ocupada-faixa-de-contato">3. Região ocupada — faixa de contato</h2>
+<p>A área que uma pessoa ocupa <strong>no chão</strong> é aproximada pela faixa inferior de sua
+caixa, parametrizada por $\alpha\in(0,1)$ (no código, $\alpha = 0{,}35$):</p>
+<p>$$S_i(\alpha) = [a_i,b_i]\times\bigl[d_i-\alpha h_i,\; d_i\bigr]. \tag{2}$$</p>
+<p>A altura da faixa é $\alpha h_i$ e sua área é</p>
+<p>$$A(S_i)=\alpha\,h_i\,(b_i-a_i). \tag{3}$$</p>
+<p>A região ocupada por $n$ pessoas é a <strong>união</strong></p>
+<p>$$S=\bigcup_{i=1}^{n} S_i(\alpha). \tag{4}$$</p>
+<blockquote>
+<p><strong>Ponto central:</strong> o código <strong>não soma</strong> áreas individuais. Ele constrói a
+máscara binária da união, isto é, a função indicadora
+$\mathbf{1}<em>S = \max_i \mathbf{1}</em>{S_i} = 1-\prod_i(1-\mathbf{1}_{S_i})$,
+saturando em 1 nas sobreposições. É isso que impede que duas pessoas
+sobrepostas contem duas vezes.</p>
+</blockquote>
+<hr />
+<h2 id="4-indice-de-cobertura-de-area">4. Índice de cobertura de área</h2>
+<p>O indicador exibido como <code>AREA x%</code> é a razão entre a área da interseção e a área
+do ROI:</p>
+<p>$$\boxed{\;\kappa=\frac{A(P\cap S)}{A(P)}\in[0,1],\qquad \text{pct_area}=100\,\kappa\;} \tag{5}$$</p>
+<p>A figura geométrica é: recorta-se da ROI apenas a parte coberta pelas faixas de
+contato e divide-se pela área total da ROI.</p>
+<h3 id="41-propriedades">4.1 Propriedades</h3>
+<p><strong>(P1) Limitação.</strong> Como $P\cap S\subseteq P$, segue $0\le\kappa\le 1$. O
+indicador nunca passa de 100%, qualquer que seja $n$.</p>
+<p><strong>(P2) Monotonicidade.</strong> Se $S\subseteq S'$, então $A(P\cap S)\le A(P\cap S')$ e
+portanto $\kappa(S)\le\kappa(S')$.</p>
+<p><strong>(P3) Subaditividade (ausência de dupla contagem).</strong> Pela inclusão-exclusão
+para medidas,</p>
+<p>$$A\bigl(P\cap(S_1\cup S_2)\bigr)=A(P\cap S_1)+A(P\cap S_2)-A(P\cap S_1\cap S_2). \tag{6}$$</p>
+<p>Logo</p>
+<p>$$\kappa(S_1\cup S_2)=\kappa(S_1)+\kappa(S_2)-\kappa(S_1\cap S_2)\;\le\;\kappa(S_1)+\kappa(S_2).$$</p>
+<p>Se as duas pessoas ocupam exatamente a mesma área, $\kappa(S_1\cap S_2)=\kappa(S_1)$
+e a união não acrescenta nada — que é o comportamento correto para densidade
+superficial.</p>
+<p><strong>(P4) Invariância por translação.</strong> $\kappa$ não muda se ROI e caixas são
+transladadas juntas; <strong>mas não é invariante por escala</strong> — ver §6.</p>
+<p><strong>(P5) Adimensionalidade.</strong> $\kappa$ é razão de áreas, portanto independe da
+unidade (pixel, cm²), desde que numerador e denominador usem a mesma unidade.</p>
+<h3 id="42-exemplo-numerico-elementar">4.2 Exemplo numérico elementar</h3>
+<p>ROI quadrada de $100\times100$ px e uma pessoa cuja caixa é exatamente
+$100\times100$ px sobre a ROI:</p>
+<ul>
+<li>faixa: $100\times(0{,}35\cdot100)=100\times35$;</li>
+<li>$A(P)=10\,000$, $A(P\cap S)=3\,500$;</li>
+<li>$\kappa = 0{,}35$, ou seja, <strong>35%</strong>, e <strong>não 100%</strong>.</li>
+</ul>
+<p>Esse é o resultado mais contraintuitivo do modelo: a métrica mede a fração do
+ROI coberta pela <strong>faixa de contato com o chão</strong>, não pela silhueta inteira. O
+teto prático do indicador é $\alpha$ quando a altura da caixa é próxima da
+altura do ROI.</p>
+<hr />
+<h2 id="5-discretizacao-o-que-a-implementacao-realmente-calcula">5. Discretização (o que a implementação realmente calcula)</h2>
+<p>Em imagem digital não se calcula a medida contínua $A(\cdot)$, e sim a
+cardinalidade de conjuntos de pixels:</p>
+<p>$$P_d={(i,j)\in\mathbb{Z}^2 : (i,j)\in P},\qquad
+\kappa_d=\frac{|P_d\cap S_d|}{|P_d|}. \tag{7}$$</p>
+<p>O <code>cv2.fillPoly</code> rasteriza o polígono com <strong>borda inclusiva</strong>: os pixels sobre
+o contorno também recebem 1. Para um retângulo alinhado aos eixos de dimensões
+$w\times h$, isso produz</p>
+<p>$$|P_d|=(w+1)(h+1),$$</p>
+<p>logo o viés relativo é</p>
+<p>$$\frac{|P_d|}{A(P)}-1=\frac{1}{w}+\frac{1}{h}+\frac{1}{wh}. \tag{8}$$</p>
+<table>
+<thead>
+<tr>
+<th>Caso</th>
+<th>Contínuo</th>
+<th>Discreto</th>
+<th>Viés</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quadrado $100\times100$</td>
+<td>10 000</td>
+<td>10 201</td>
+<td>+2,01%</td>
+</tr>
+<tr>
+<td>ROI <code>hall</code> (polígono real)</td>
+<td>182 373</td>
+<td>183 232</td>
+<td>+0,47%</td>
+</tr>
+</tbody>
+</table>
+<p>O viés é da ordem de $\text{perímetro}/\text{área}$ e <strong>cancela parcialmente</strong> em
+$\kappa_d$, porque numerador e denominador usam a mesma regra de rasterização.
+Ele explica por que <code>area_roi_px</code> nunca é o valor geométrico exato.</p>
+<p>Exemplo do §4.2 no domínio discreto:</p>
+<p>$$\kappa_d=\frac{3\,636}{10\,201}=0{,}3564\;\Rightarrow\;35{,}64\%,$$</p>
+<p>contra $35{,}00\%$ no contínuo.</p>
+<hr />
+<h2 id="6-sistema-de-coordenadas-o-erro-encontrado-na-verificacao">6. Sistema de coordenadas — o erro encontrado na verificação</h2>
+<p>As coordenadas do YAML estão no <strong>espaço de calibração</strong> $(W_c,H_c)=(640,480)$.
+O pipeline processa o frame em $(W_f,H_f)=(1280,720)$, <strong>sem reescalar</strong>. A
+transformação correta seria a aplicação afim</p>
+<p>$$T:(x,y)\mapsto (s_x x,\; s_y y),\qquad s_x=\frac{W_f}{W_c}=2,\quad s_y=\frac{H_f}{H_c}=1{,}5. \tag{9}$$</p>
+<p>Consequências:</p>
+<p><strong>(a) A área escala pelo determinante:</strong></p>
+<p>$$A\bigl(T(P)\bigr)=s_x s_y\,A(P)=3\cdot182\,373=547\,119\ \text{px}^2.$$</p>
+<p><strong>(b) Não existe escala uniforme válida.</strong> Como</p>
+<p>$$\frac{W_c}{H_c}=\frac{4}{3}\neq\frac{16}{9}=\frac{W_f}{H_f},$$</p>
+<p>tem-se $s_x\neq s_y$. Uma única constante $s$ preservaria a <strong>forma</strong> do
+polígono apenas com <em>letterbox</em> (faixas de padding) ou corte (<em>crop</em>) — caso
+contrário, distorce a região. Formalmente, $T$ preserva forma se e somente se
+$s_x=s_y$.</p>
+<p><strong>(c) O que o código faz hoje</strong> é $s_x=s_y=1$: interpreta as coordenadas de
+calibração como pixels do frame grande. Então a ROI cobre</p>
+<p>$$\frac{182\,373}{1280\cdot720}=19{,}79\%$$</p>
+<p>do frame, em vez dos $59{,}37\%$ do frame de calibração, e deslocada para o
+canto superior esquerdo. Pessoas detectadas na escala real (2× maior em $x$)
+caem majoritariamente <strong>fora</strong> do polígono, e tanto a contagem quanto $\kappa$
+ficam subestimadas.</p>
+<hr />
+<h2 id="7-a-segunda-metrica-contagem-de-pessoas">7. A segunda métrica: contagem de pessoas</h2>
+<p>O <code>OCUP n</code> não vem da área; é uma contagem cardinal. Para cada detecção $i$,</p>
+<p>$$\chi_i=\mathbf{1}\bigl[p_i\in P\bigr]\ \lor\ \mathbf{1}\bigl[c_i\in P\bigr]\ \lor\ \mathbf{1}\bigl[\text{cantos}\in P\bigr], \tag{10}$$</p>
+<p>com $p_i=\bigl(\tfrac{a_i+b_i}{2},\,d_i\bigr)$ (centro-inferior, o "pé") e
+$c_i=\bigl(\tfrac{a_i+b_i}{2},\,\tfrac{c_i+d_i}{2}\bigr)$ (centro da caixa).
+Então</p>
+<p>$$N=\min\Bigl(C,\ \sum_{i=1}^{n}\chi_i\Bigr), \tag{11}$$</p>
+<p>onde $C$ é a capacidade da zona (no YAML, $C=50$).</p>
+<p>O teste de pertinência $p\in P$ é feito pelo método do <strong>número de cruzamentos</strong>
+(ray casting): traça-se um raio de $p$ ao infinito e conta-se quantas arestas do
+polígono ele cruza; o ponto é interno se e somente se o número for ímpar.</p>
+<h3 id="71-as-duas-metricas-nao-sao-conversiveis">7.1 As duas métricas não são conversíveis</h3>
+<p>$N\in\mathbb{N}$ é uma contagem de pessoas; $\kappa\in[0,1]$ é uma fração de
+área. <strong>Não existe</strong> função $f$ tal que $N=f(\kappa)$ em geral:</p>
+<ul>
+<li>2 pessoas lado a lado, cada uma cobrindo metade do ROI, e 1 pessoa cobrindo o
+  ROI inteiro podem produzir o mesmo $\kappa$ e $N$ diferentes;</li>
+<li>uma pessoa com o centro dentro e os pés fora do ROI produz
+  $N=1$ e $\kappa=0$ (verificado: <code>OCUP 1 | AREA 0.0%</code>).</li>
+</ul>
+<p>São réguas distintas: uma conta corpos, a outra mede superfície de piso ocupada.</p>
+<hr />
+<h2 id="8-complexidade">8. Complexidade</h2>
+<p>Por zona e por frame, com $n$ caixas:</p>
+<table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Custo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alocação das máscaras ($H\times W$, <code>uint8</code>)</td>
+<td>$\Theta(WH)$</td>
+</tr>
+<tr>
+<td><code>fillPoly</code> da ROI</td>
+<td>$O(m +</td>
+</tr>
+<tr>
+<td>Retângulos das faixas</td>
+<td>$O!\left(\sum_i w_i h_i\right)$</td>
+</tr>
+<tr>
+<td>Interseção + soma</td>
+<td>$\Theta(WH)$</td>
+</tr>
+</tbody>
+</table>
+<p>Total: $\Theta!\left(WH+\sum_i w_i h_i\right)$ em tempo e $\Theta(WH)$ em memória.</p>
+<p>Medido na implementação atual (5 caixas, 1 zona):</p>
+<table>
+<thead>
+<tr>
+<th>Resolução</th>
+<th>Tempo por zona/frame</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$640\times480$</td>
+<td>0,90 ms</td>
+</tr>
+<tr>
+<td>$1280\times720$</td>
+<td>2,50 ms</td>
+</tr>
+</tbody>
+</table>
+<p>O cálculo é executado <strong>duas vezes por frame</strong>: em <code>zona.py</code> (métrica) e
+novamente em <code>overlay.py</code> (pintura da interseção). Isso dobra o custo acima.</p>
+<hr />
+<h2 id="9-resultados-da-verificacao-numerica">9. Resultados da verificação numérica</h2>
+<p>ROI quadrada $100\times100$ px, frame $640\times480$, executando a função real:</p>
+<table>
+<thead>
+<tr>
+<th>Cenário</th>
+<th>$N$</th>
+<th>$\kappa$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pé dentro do ROI</td>
+<td>1</td>
+<td>9,57%</td>
+</tr>
+<tr>
+<td>Corpo cobrindo a ROI inteira</td>
+<td>1</td>
+<td>35,64%</td>
+</tr>
+<tr>
+<td>Centro dentro, pé fora</td>
+<td>1</td>
+<td>0,00%</td>
+</tr>
+<tr>
+<td>Pessoa fora do ROI</td>
+<td>0</td>
+<td>0,00%</td>
+</tr>
+<tr>
+<td>2 pessoas exatamente sobrepostas</td>
+<td>2</td>
+<td>9,57% (não soma)</td>
+</tr>
+<tr>
+<td>60 pessoas</td>
+<td>50 ($C$)</td>
+<td>9,57%</td>
+</tr>
+</tbody>
+</table>
+<p>A linha "2 pessoas sobrepostas" confirma numericamente (P3): somar daria
+$19{,}14\%$, a união dá $9{,}57\%$.</p>
+<hr />
+<h2 id="10-hipoteses-e-limites-do-modelo">10. Hipóteses e limites do modelo</h2>
+<ol>
+<li><strong>A caixa superestima a silhueta.</strong> $A(B_i)\ge A(\text{silhueta}_i)$, logo
+   $\kappa$ é um <strong>limite superior</strong> da cobertura real do piso.</li>
+<li><strong>$\alpha=0{,}35$ é empírico.</strong> Como $S_i(\alpha)$ é monótona em $\alpha$,
+   $\kappa(\alpha)$ também é; valores diferentes de $\alpha$ mudam a escala do
+   indicador sem mudar sua definição.</li>
+<li><strong>Oclusão total não é medida.</strong> Pessoa sem detecção não tem caixa, logo
+   $\kappa$ subestima nesse caso.</li>
+<li><strong>Área em pixels ≠ área física.</strong> Para "$pessoas/m^2$" seria necessário
+   calibrar o plano do chão por homografia, obtendo uma matriz $3\times3$ que
+   mapeia pixels para metros.</li>
+<li><strong>Dependência de resolução</strong> (§6): o indicador só é comparável entre câmeras
+   se todas usarem o mesmo espaço de coordenadas.</li>
+</ol>
+<hr />
+<h2 id="11-como-reproduzir">11. Como reproduzir</h2>
+<pre><code class="language-bash"># área do ROI pela fórmula do laço e valores discretos
+PYTHONPATH=. .venv/bin/python - &lt;&lt;'EOF'
+ROI = [(29,182),(509,6),(611,429),(29,429)]
+s = sum(ROI[k][0]*ROI[(k+1)%4][1] - ROI[(k+1)%4][0]*ROI[k][1] for k in range(4))
+print(abs(s)/2)          # 182373.0
+EOF
+
+# execução da função real com geometria controlada
+PYTHONPATH=. .venv/bin/python -c &quot;
+import zona
+print(zona.calcular_intersecao_area_roi([(0,(100,100,200,200),0.9)],
+      [[100,100],[200,100],[200,200],[100,200]], (480,640))[:3])&quot;
+
+# suíte de testes existente
+.venv/bin/python -m pytest tests/test_zona.py -q
+</code></pre>
+<hr />
+<h2 id="12-sintese">12. Síntese</h2>
+<p>O modelo é uma <strong>razão de medidas</strong> sobre um recorte geométrico:</p>
+<p>$$\text{pct_area}=100\cdot\frac{A\bigl(P\cap\bigcup_i S_i(\alpha)\bigr)}{A(P)},
+\qquad S_i(\alpha)=[a_i,b_i]\times[d_i-\alpha h_i,d_i].$$</p>
+<p>A implementação substitui $A(\cdot)$ por cardinalidade de pixels e a união por
+saturação de máscara, preservando as propriedades (P1)–(P3). A formulação está
+correta; o que está incorreto, na configuração atual, é o <strong>espaço de
+coordenadas</strong> em que $P$ é interpretado (§6), e o nome do indicador sugere uma
+cobertura de silhueta que o modelo não calcula (§4.2).</p></body></html>
