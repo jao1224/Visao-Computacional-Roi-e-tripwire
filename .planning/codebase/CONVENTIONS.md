@@ -13,7 +13,6 @@
   - `zona.py` → `carregar_zonas`, `atualizar_ocupacao`, `reconciliar_fonte`, `podar_track_states`, `calcular_intersecao_area_roi`, `_normalizar_zona`, `_pontos_validos`, `_area_roi`, `_bottom_center`, `_lado`, `_dist_ponto_segmento`
   - `overlay.py` → `desenhar_caixas`, `desenhar_rois`, `desenhar_contadores`, `desenhar_hud`
   - `main.py` → `resolver_fonte`, `resolver_modelo`, `main`
-- Arquivos em `snake_case` (`captura.py`, `rastreio.py`, `entender_zonas.py`).
 - Helpers privados usam prefixo `_` (`_normalizar_zona`, `_pontos_validos`).
 
 ## 2. Docstrings

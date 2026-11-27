@@ -638,7 +638,6 @@ Formalizar tudo que foi feito por design e ter documentos prontos para auditoria
 ./.venv/bin/python main.py test/gemini_generated_video_8d21d35f.mp4
 
 # Ver zonas sem rodar vídeo
-./.venv/bin/python entender_zonas.py
 
 # Demarcar ROI interativo
 ./.venv/bin/python demarcar_zona.py 0 --camera camera_0 --zona nome_da_zona

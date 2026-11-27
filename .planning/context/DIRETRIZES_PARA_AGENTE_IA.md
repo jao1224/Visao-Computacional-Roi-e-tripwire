@@ -58,7 +58,6 @@ python3 -m venv .venv
 ./.venv/bin/python demarcar_zona.py 0 --camera camera_0 --zona hall
 
 # 4. Visualizar as zonas do YAML sem rodar vídeo
-./.venv/bin/python entender_zonas.py
 
 # 5. Treinar / validar o detector de corpo
 ./.venv/bin/python scripts/download_and_convert_crowdhuman.py

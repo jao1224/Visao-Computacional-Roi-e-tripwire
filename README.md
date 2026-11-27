@@ -35,7 +35,6 @@ Visao-Computacional-Roi-e-tripwire/
 ├── rastreio.py             --> YOLO + ByteTrack efêmero (classe 0 = corpo)
 ├── zona.py                 --> Ocupação ROI + interseção de área + reset/reconciliação
 ├── overlay.py              --> Caixas filtradas por ROI, HUD, cards de ocupação (in-place)
-├── entender_zonas.py       --> Utilitário: gera zonas_visualizacao.png
 ├── config/
 │   ├── data.yaml           --> Dataset (classe: person) — treino
 │   └── zonas.yaml          --> ROIs por camera_id (id, tipo, pontos, capacidade)
@@ -115,7 +114,6 @@ Para demarcar o polígono de uma zona clicando diretamente na tela da webcam ou 
 ### Visualizar zonas (sem rodar vídeo)
 
 ```bash
-./.venv/bin/python entender_zonas.py          # gera zonas_visualizacao.png
 ```
 
 ### Treinar / validar o detector de corpo

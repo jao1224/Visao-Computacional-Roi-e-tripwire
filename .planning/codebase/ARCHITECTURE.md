@@ -20,7 +20,6 @@ Sistema de visão computacional para hotelaria que transforma câmeras em sensor
 | `rastreio.py` | 23 | YOLO de corpo + ByteTrack efêmero; extrai caixas como `(id, (x1,y1,x2,y2), conf)` | `carregar_modelo`, `rastrear`, `extrair_caixas` |
 | `zona.py` | 313 | Carrega/valida ROIs do YAML, calcula **ocupação por zona** e **interseção de área**, aplica clamp/reset/reconciliação | `carregar_zonas`, `atualizar_ocupacao`, `calcular_intersecao_area_roi`, `reconciliar_fonte`, `podar_track_states` |
 | `overlay.py` | 129 | Desenha ROIs (azul translúcido), interseção (vermelho), **caixas filtradas por ROI**, cards de ocupação e HUD de FPS — tudo *in-place* no frame | `desenhar_rois`, `desenhar_caixas`, `desenhar_contadores`, `desenhar_hud` |
-| `entender_zonas.py` | 76 | Utilitário: lê `config/zonas.yaml` e gera `zonas_visualizacao.png` (só polígonos, sem pessoas) | `main()` |
 
 **Fora do pipeline de produção** (`scripts/`): `demarcar_zona.py` (demarcador interativo de ROI), `download_and_convert_crowdhuman.py`, `train_body.py`, `treinar_crowdhuman.py`, `validate_body.py`, `run_pipeline.py`, `setup_colab_ssh.py`, `gerar_relatorio_lgpd.py` (gerador do relatório PDF de conformidade).
 

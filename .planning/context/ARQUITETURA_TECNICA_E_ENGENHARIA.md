@@ -73,7 +73,6 @@ flowchart LR
 | `rastreio.py` | YOLO corpo + ByteTrack efêmero (`classes=[0]`); devolve `(id, (x1,y1,x2,y2), conf)` | 23 |
 | `zona.py` | Carrega/valida ROIs, calcula ocupação por zona e **interseção de área**, resets e reconciliação | 313 |
 | `overlay.py` | Desenha ROIs, interseção em destaque, caixas **filtradas por ROI**, cards de ocupação e HUD de FPS | 129 |
-| `entender_zonas.py` | Utilitário: gera `zonas_visualizacao.png` a partir do YAML (sem rodar vídeo) | 76 |
 
 **Nenhum passo do pipeline escreve em disco.** O frame é desenhado in-place e exibido; o estado de ocupação vive em RAM e é recalculado a cada frame.
 

@@ -14,7 +14,6 @@ Visao-Computacional-Roi-e-tripwire/
 ├── rastreio.py                      # YOLO corpo + ByteTrack efêmero (23)
 ├── zona.py                          # ROIs, ocupação e interseção de área (313)
 ├── overlay.py                       # HUD, ROIs e caixas filtradas por ROI (129)
-├── entender_zonas.py                # Utilitário: gera zonas_visualizacao.png (76)
 │
 ├── config/
 │   ├── data.yaml                    # Config do dataset CrowdHuman (treino) — caminho relativo
@@ -75,7 +74,6 @@ Visao-Computacional-Roi-e-tripwire/
 ├── requirements-dev.txt             # Pins do produto + pytest
 ├── README.md                        # Ponto de entrada
 ├── .gitignore
-└── zonas_visualizacao.png           # Saída do utilitário entender_zonas.py
 ```
 
 ---
@@ -85,7 +83,6 @@ Visao-Computacional-Roi-e-tripwire/
 | Categoria | Caminhos | Regra |
 |---|---|---|
 | **Pipeline de produção** | `main.py`, `captura.py`, `rastreio.py`, `zona.py`, `overlay.py`, `config/zonas.yaml` | Não podem escrever nada em disco além de código |
-| **Utilitário** | `entender_zonas.py` | Só gera `zonas_visualizacao.png` (polígonos, sem pessoas) |
 | **Desenvolvimento** | `scripts/` | Fora do pipeline; `scripts/gerar_relatorio_lgpd.py` só produz documentação |
 | **Testes** | `tests/` | O único lugar que cria arquivos temporários (e os remove) |
 | **Resíduo de treino** | `runs/`, `resultados/` | Fora do escopo do produto. A dívida PRV-03 (pesos de face) foi **paga em 2026-10-21** — `models/base_face_weights.pt` saiu do repositório e os scripts de treino inicializam com `models/yolo26n.pt` |
@@ -96,7 +93,6 @@ Visao-Computacional-Roi-e-tripwire/
 
 - **Configuração do produto:** sempre dentro de `config/`, lida por caminho relativo ao arquivo do módulo (`base_dir = os.path.dirname(os.path.abspath(__file__))`).
 - **Nenhum caminho absoluto** de máquina em arquivos versionados. `runs/detect/train_crowdhuman_body/args.yaml` é a única exceção — é um **registro automático do run de treino original** (máquina Windows) e não deve ser reescrito.
-- **Saídas geradas:** `zonas_visualizacao.png` (raiz), `resultados/` (treino), `runs/` (treino).
 
 ---
 
