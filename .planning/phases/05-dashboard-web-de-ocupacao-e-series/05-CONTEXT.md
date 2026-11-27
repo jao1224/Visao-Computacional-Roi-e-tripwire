@@ -11,7 +11,7 @@
 |---|---|---|
 | Frontend | **HTML+JS servido pela própria API** | `api/dashboard/` com estáticos; sem Node, sem build; mesmo processo uvicorn serve tudo |
 | Ocupação ao vivo | **WebSocket: API polla o banco e empurra** | Endpoint `/ws` na API que consulta `metricas_fluxo_zona` a cada 1-2 s e envia push aos clientes conectados |
-| Gráficos | **Chart.js via CDN** | `<script src="cdn.chartjs.org>` no HTML; zero dependência de build |
+| Gráficos | **Chart.js via CDN** | `<script src="cdn.jsdelivr.net/npm/chart.js>` no HTML; zero dependência de build |
 
 ## Decisões-chave (vinculantes)
 
