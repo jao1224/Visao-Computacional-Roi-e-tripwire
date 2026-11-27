@@ -102,6 +102,28 @@ def test_carregar_zonas(tmp_path):
     assert zona.carregar_zonas('camera_0', caminho=str(tmp_path / 'nao_existe.yaml')) == []
 
 
+def test_roi_escala_para_resolucao_da_fonte(tmp_path):
+    """ROI demarcado na webcam deve ocupar a mesma fração do quadro no vídeo."""
+    caminho = tmp_path / 'zonas.yaml'
+    caminho.write_text(
+        'camera_0:\n'
+        '  capacidade: 50\n'
+        '  resolucao_referencia: [640, 480]\n'
+        '  zonas:\n'
+        '    - id: hall\n'
+        '      tipo: roi\n'
+        '      pontos: [[29, 182], [509, 6], [611, 429], [29, 429]]\n'
+        '      roi_pontos: [[0, 0], [640, 0], [640, 480]]\n',
+        encoding='utf-8')
+
+    webcam = zona.carregar_zonas('camera_0', caminho=str(caminho), frame_shape=(480, 640))
+    video = zona.carregar_zonas('camera_0', caminho=str(caminho), frame_shape=(720, 1280))
+    assert webcam[0]['pontos'] == [[29.0, 182.0], [509.0, 6.0], [611.0, 429.0], [29.0, 429.0]]
+    assert video[0]['pontos'] == [[58.0, 273.0], [1018.0, 9.0], [1222.0, 643.5], [58.0, 643.5]]
+    assert video[0]['roi_pontos'] == [[0.0, 0.0], [1280.0, 0.0], [1280.0, 720.0]]
+    assert zona.carregar_zonas('camera_0', caminho=str(caminho))[0]['pontos'][0] == [29.0, 182.0]
+
+
 # Testes de tripwire comentados temporariamente (foco em ocupação por ROI)
 # def test_tripwire_entrada_saida():
 #     zona_t = _zona_tripwire()
@@ -190,13 +212,14 @@ def test_ocupacao_roi():
     assert estado['recepcao']['ocupacao'] == 0
 
 
-def test_clamp_capacidade():
+def test_capacidade_nao_limita_contagem_observada():
+    """Capacidade é metadado; um salão com 40 pessoas não pode virar 30."""
     zona_r = _zona_roi(ident='zona', capacidade=30)
     tracks = [caixa_bottom(i, 50, 50) for i in range(40)]
     estado = {'dia_atual': None,
               'zona': {'ocupacao': 0, 'entradas': 0, 'saidas': 0, 'ultima_ocupacao_ts': None}}
     zona.atualizar_ocupacao(tracks, [zona_r], estado, agora=0.0)
-    assert estado['zona']['ocupacao'] == 30
+    assert estado['zona']['ocupacao'] == 40
 
 
 def test_reset_diario():

@@ -61,7 +61,9 @@ def main():
     print(f'[OK] Fonte: {fonte} — pressione q para sair.')
 
     camera_id = 'camera_0'
-    zonas = zona.carregar_zonas(camera_id)
+    # O ROI é demarcado numa resolução de referência; escala para a fonte aberta.
+    resolucao = (int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)), int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)))
+    zonas = zona.carregar_zonas(camera_id, frame_shape=resolucao)
     print(f'[OK] {len(zonas)} zonas carregadas ({camera_id})')
     estado = {'dia_atual': None,
               **{z['id']: {'ocupacao': 0, 'entradas': 0, 'saidas': 0, 'ultima_ocupacao_ts': None}

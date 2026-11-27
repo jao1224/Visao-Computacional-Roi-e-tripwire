@@ -1,5 +1,7 @@
 camera_0:
   capacidade: 50
+  # Resolução em que os pontos abaixo foram demarcados (webcam 640x480).
+  resolucao_referencia: [640, 480]
   zonas:
   - id: hall
     tipo: roi

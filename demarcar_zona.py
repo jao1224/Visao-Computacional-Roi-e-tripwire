@@ -14,6 +14,8 @@ import cv2
 import numpy as np
 import yaml
 
+import zona
+
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAMINHO_CONFIG = os.path.join(BASE_DIR, 'config', 'zonas.yaml')
 
@@ -157,9 +159,14 @@ def main():
     cfg_inicial = carregar_yaml()
     pontos = []
     cam_init = cfg_inicial.get(args.camera, {})
+    fonte_shape = [frame.shape[1], frame.shape[0]]
+    ref = cam_init.get('resolucao_referencia')
+    if not (isinstance(ref, (list, tuple)) and len(ref) == 2
+            and all(isinstance(v, int) and not isinstance(v, bool) and v > 0 for v in ref)):
+        ref = fonte_shape
     for z in cam_init.get('zonas', []):
         if z.get('id') == args.zona and z.get('pontos'):
-            pontos = [list(p) for p in z['pontos']]
+            pontos = zona.escalar_pontos(z['pontos'], ref, fonte_shape)
             print(f'[Info] Carregados {len(pontos)} pontos já existentes para a zona "{args.zona}".')
             break
 
@@ -252,7 +259,9 @@ def main():
                 print('[Aviso] Um polígono ROI precisa de pelo menos 3 pontos.')
                 continue
             cfg = carregar_yaml()
-            atualizar_zona_config(cfg, args.camera, args.zona, pontos, args.capacidade)
+            cfg.setdefault(args.camera, {})['resolucao_referencia'] = list(ref)
+            atualizar_zona_config(cfg, args.camera, args.zona,
+                                  zona.escalar_pontos(pontos, fonte_shape, ref), args.capacidade)
             salvar_yaml(cfg)
             break
 

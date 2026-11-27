@@ -36,6 +36,12 @@ def _pontos_validos(pontos, minimo):
     return True
 
 
+def escalar_pontos(pontos, origem, destino):
+    """Converte pontos entre resoluções preservando a posição relativa no quadro."""
+    sx, sy = destino[0] / origem[0], destino[1] / origem[1]
+    return [[round(float(p[0]) * sx, 2), round(float(p[1]) * sy, 2)] for p in pontos]
+
+
 def _normalizar_zona(zona, capacidade):
     """Valida e normaliza uma zona do YAML; devolve (dict_normalizado, None) ou (None, erro)."""
     if not isinstance(zona, dict):
@@ -63,8 +69,8 @@ def _normalizar_zona(zona, capacidade):
     return normalizada, None
 
 
-def carregar_zonas(camera_id, caminho=None):
-    """Carrega e normaliza as zonas de uma câmera a partir do YAML de configuração."""
+def carregar_zonas(camera_id, caminho=None, frame_shape=None):
+    """Carrega as zonas do YAML; frame_shape (h, w) escala o ROI para a fonte atual."""
     if caminho is None:
         caminho = os.path.join(base_dir, 'config', 'zonas.yaml')
     if not os.path.exists(caminho):
@@ -91,6 +97,16 @@ def carregar_zonas(camera_id, caminho=None):
             print(f'[Aviso] Zona inválida ignorada: {erro} (id {ident})')
             continue
         zonas.append(normalizada)
+
+    ref = camera.get('resolucao_referencia')
+    ref_valida = (isinstance(ref, (list, tuple)) and len(ref) == 2
+                  and all(isinstance(v, int) and not isinstance(v, bool) and v > 0 for v in ref))
+    if frame_shape and ref_valida:
+        destino = (int(frame_shape[1]), int(frame_shape[0]))
+        for z in zonas:
+            z['pontos'] = escalar_pontos(z['pontos'], ref, destino)
+            if z.get('roi_pontos'):
+                z['roi_pontos'] = escalar_pontos(z['roi_pontos'], ref, destino)
     return zonas
 
 
@@ -202,8 +218,8 @@ def atualizar_ocupacao(tracks, zonas, estado, agora=None, track_states=None, fra
                        cv2.pointPolygonTest(roi, (float(x2_t), float(y1_t)), False) >= 0:
                         bruta += 1
 
-        capacidade = zona['capacidade']
-        est_z['ocupacao'] = max(0, min(bruta, capacidade))
+        # Capacidade é metadado: limitar por um chute subcontaria salões cheios.
+        est_z['ocupacao'] = bruta
 
         # Cálculo da Interseção de Área: Área(Objeto) ∩ Área(ROI)
         pct, _area_px, _roi_px, mascara = calcular_intersecao_area_roi(
