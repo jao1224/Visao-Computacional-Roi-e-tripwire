@@ -121,8 +121,16 @@ Plans:
   3. Novo ambiente sobe com um comando (docker-compose: PostgreSQL + API + dashboard) e o sistema funciona de ponta a ponta
   4. Dashboard indica frescor/health da métrica (o usuário nunca confere dado velho como se fosse ao vivo)
 
-**Plans**: TBD
-**UI hint**: yes
+**Plans**: 3 planned
+
+**Wave 1**
+- [ ] 05-01-PLAN.md — WebSocket /ws (polla banco, empurra JSON) + dashboard HTML com cards ao vivo e indicador de frescor
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 05-02-PLAN.md — Séries temporais com filtro de período + histograma (Chart.js via CDN)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 05-03-PLAN.md — Dockerfile + docker-compose (PostgreSQL + API) + .env.example
 
 ### Phase 6: Multi-câmera e ingestão RTSP
 
@@ -134,6 +142,21 @@ Plans:
   2. Derrubar um stream e reconectá-lo (teste de cable-pull) não corrompe contagens: sessões fechadas, ocupação reconciliada, tracker resetado
   3. Stream que trava é detectado pelo watchdog (staleness) e reconectado com backoff exponencial, sem intervenção manual
   4. Com N câmeras, a latência/frescor por câmera permanece dentro do orçamento (benchmark no hardware real documentado)
+
+**Plans**: TBD
+
+### Phase 6.5: Interface de administração de câmeras e zonas (INSERTED 2026-11-27)
+
+**Goal**: Operador gerencia câmeras e zonas pelo navegador — mural de snapshots de todas as câmeras, demarcação de zonas por clique sobre o frame, edição de polígonos e CRUD de câmeras — substituindo o fluxo desktop (demarcar_zona.py) por UI web
+**Depends on**: Phase 6
+**Requirements**: OPS-03
+**Success Criteria** (what must be TRUE):
+  1. Operador vê o mural /admin/cameras com um card por câmera mostrando snapshot JPEG atualizado a cada 2 s, nome, localização e status (online/offline)
+  2. Operador clica numa câmera, abre o frame ampliado e demarca zona desenhando polígono com cliques — zona salva no banco e no YAML, imediatamente contada pelo pipeline
+  3. Operador edita/exclui zonas existentes (mover vértices, alterar capacidade) com feedback visual imediato sobre o snapshot
+  4. A demarcação por UI gera exatamente o mesmo resultado do demarcar_zona.py (YAML + banco compatíveis, sem duplicação de fonte de verdade)
+  5. Acesso restrito: /admin protegido por token via env (proteção mínima para rede interna, alinhada à Fase 9)
+  6. Snapshots JPEG são servidos pela API diretamente do frame capturado pelo pipeline — zero vídeo completo na rede, zero frame em disco (LGPD por design)
 
 **Plans**: TBD
 
