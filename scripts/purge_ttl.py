@@ -9,29 +9,36 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from db.config import get_dsn  # noqa: E402
 
+LOTE = 1000
+
 
 def purge(dry_run: bool = False) -> dict:
     cfg_path = Path(__file__).resolve().parent.parent / "config" / "ttl.yaml"
     cfg = yaml.safe_load(cfg_path.read_text())
     conn = psycopg2.connect(get_dsn())
     removidos = {}
-    with conn.cursor() as cur:
-        for nome, item in cfg.items():
-            cur.execute(
-                f"SELECT COUNT(*) FROM {item['tabela']} "
-                f"WHERE {item['coluna']} < NOW() - (%s || ' days')::interval",
-                (str(item["ttl_dias"]),),
-            )
-            expirados = cur.fetchone()[0]
-            removidos[nome] = expirados
-            if not dry_run:
-                cur.execute(
-                    f"DELETE FROM {item['tabela']} "
-                    f"WHERE {item['coluna']} < NOW() - (%s || ' days')::interval",
-                    (str(item["ttl_dias"]),),
-                )
-    conn.commit()
-    conn.close()
+    try:
+        with conn.cursor() as cur:
+            for nome, item in cfg.items():
+                condicao = f"{item['coluna']} < NOW() - (%s || ' days')::interval"
+                cur.execute(f"SELECT COUNT(*) FROM {item['tabela']} WHERE {condicao}",
+                            (str(item["ttl_dias"]),))
+                removidos[nome] = cur.fetchone()[0]
+                if dry_run:
+                    continue
+                # Lotes pequenos evitam transação longa e inchaço de tabela.
+                while True:
+                    cur.execute(
+                        f"DELETE FROM {item['tabela']} WHERE ctid IN ("
+                        f"SELECT ctid FROM {item['tabela']} WHERE {condicao} LIMIT {LOTE}"
+                        f")",
+                        (str(item["ttl_dias"]),),
+                    )
+                    conn.commit()
+                    if cur.rowcount == 0:
+                        break
+    finally:
+        conn.close()
     return removidos
 
 

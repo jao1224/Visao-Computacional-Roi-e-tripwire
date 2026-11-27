@@ -201,15 +201,25 @@ def test_gravacao_real_contra_postgres():
             cur = conn.cursor()
             cur.execute(f.read())
         conn.commit()
+        with conn.cursor() as cur_limpeza:
+            cur_limpeza.execute(
+                'DELETE FROM metricas_fluxo_zona WHERE janela_inicio = %s AND janela_fim = %s',
+                (EVENTO_VALIDO['janela_inicio'], EVENTO_VALIDO['janela_fim']),
+            )
+        conn.commit()
         seed()  # cadastro explícito das zonas antes de gravar
         writer = bw.BatchWriter(FilaAgregados())
         writer.gravar_lote([EVENTO_VALIDO])
         writer.gravar_lote([EVENTO_VALIDO])  # idempotência
+        janela = (EVENTO_VALIDO['janela_inicio'], EVENTO_VALIDO['janela_fim'])
         cur.execute(
             'SELECT count(*) FROM metricas_fluxo_zona m JOIN zonas z ON z.id = m.zona_id '
-            'WHERE z.codigo_zona = %s', (EVENTO_VALIDO['codigo_zona'],))
+            'WHERE z.codigo_zona = %s AND m.janela_inicio = %s AND m.janela_fim = %s',
+            (EVENTO_VALIDO['codigo_zona'], *janela))
         assert cur.fetchone()[0] == 1
-        cur.execute('DELETE FROM metricas_fluxo_zona')
+        cur.execute(
+            'DELETE FROM metricas_fluxo_zona WHERE janela_inicio = %s AND janela_fim = %s',
+            janela)
         conn.commit()
     finally:
         conn.close()

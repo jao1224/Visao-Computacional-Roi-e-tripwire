@@ -3,7 +3,7 @@ import sys
 import subprocess
 
 def main():
-    base_dir = os.path.dirname(os.path.abspath(__file__))
+    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     
     # 1. Download e Preparação do Dataset
     print("\n=======================================================")

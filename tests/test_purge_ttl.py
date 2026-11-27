@@ -20,7 +20,7 @@ def _conn():
 
 def _inserir_log(cur, dias_atras):
     cur.execute(
-        "INSERT INTO logs_acesso_api (ip, data_hora, metodo, rota, status_http) "
+        "INSERT INTO logs_acesso_api (ip, data_hora, metodo, caminho, status_http) "
         "VALUES ('127.0.0.1', NOW() - (%s || ' days')::interval, 'GET', '/health', 200)",
         (str(dias_atras),),
     )
