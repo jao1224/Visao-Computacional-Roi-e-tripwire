@@ -55,7 +55,7 @@ python3 -m venv .venv
 ./.venv/bin/python -m pytest
 
 # 3. Demarcar ROI interativamente (utilitário de DESENVOLVIMENTO — fora do pipeline)
-./.venv/bin/python scripts/demarcar_zona.py 0 --camera camera_0 --zona hall
+./.venv/bin/python demarcar_zona.py 0 --camera camera_0 --zona hall
 
 # 4. Visualizar as zonas do YAML sem rodar vídeo
 ./.venv/bin/python entender_zonas.py

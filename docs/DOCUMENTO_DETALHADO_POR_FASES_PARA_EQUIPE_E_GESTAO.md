@@ -202,7 +202,7 @@ Calcular ocupação por zona demarcada, usando **presença + interseção de ár
 
 #### Pré-requisitos
 - Fase 1 concluída
-- Saber demarcar um polígono (pode usar `scripts/demarcar_zona.py`)
+- Saber demarcar um polígono (pode usar `demarcar_zona.py`)
 
 #### Passo a passo detalhado
 | Passo | Ação | Responsável | Verificação |
@@ -641,7 +641,7 @@ Formalizar tudo que foi feito por design e ter documentos prontos para auditoria
 ./.venv/bin/python entender_zonas.py
 
 # Demarcar ROI interativo
-./.venv/bin/python scripts/demarcar_zona.py 0 --camera camera_0 --zona nome_da_zona
+./.venv/bin/python demarcar_zona.py 0 --camera camera_0 --zona nome_da_zona
 ```
 
 ### Anexo B: Checklist Rápido Antes de Seguir para Próxima Fase

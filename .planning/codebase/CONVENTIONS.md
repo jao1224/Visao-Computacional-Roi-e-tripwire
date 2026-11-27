@@ -68,5 +68,5 @@
 ## 9. Ferramentas de desenvolvimento (fora do pipeline)
 
 - `scripts/` — utilitários, **não** importados pelo runtime do produto.
-- `scripts/demarcar_zona.py` grava **apenas coordenadas** em `config/zonas.yaml` (texto). Nada de imagem.
+- `demarcar_zona.py` grava **apenas coordenadas** em `config/zonas.yaml` (texto). Nada de imagem.
 - `scripts/gerar_relatorio_lgpd.py` é gerador de **documentação** (PDF): não importa módulos do produto e não lê/grava mídia.

@@ -85,11 +85,11 @@ Para demarcar o polígono de uma zona clicando diretamente na tela da webcam ou 
 
 ```bash
 # Abre a webcam e permite clicar nos pontos da zona
-./.venv/bin/python scripts/demarcar_zona.py 0
+./.venv/bin/python demarcar_zona.py 0
 
 # Ou especificando câmera, nome da zona ou arquivo de vídeo
-./.venv/bin/python scripts/demarcar_zona.py 0 --camera camera_0 --zona hall
-./.venv/bin/python scripts/demarcar_zona.py video.mp4 --camera camera_0 --zona entrada
+./.venv/bin/python demarcar_zona.py 0 --camera camera_0 --zona hall
+./.venv/bin/python demarcar_zona.py video.mp4 --camera camera_0 --zona entrada
 ```
 
 **Recursos e atalhos na janela de calibração:**

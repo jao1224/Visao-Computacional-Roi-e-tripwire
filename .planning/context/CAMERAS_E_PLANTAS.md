@@ -87,6 +87,6 @@ camera_0:
 
 - `capacidade` é o teto físico da área (usado no clamp da ocupação).
 - `id` identifica a zona nos cards do overlay e nas métricas agregadas.
-- As coordenadas são em **pixels do frame** — o demarcador interativo (`scripts/demarcar_zona.py`) grava exatamente esse formato.
+- As coordenadas são em **pixels do frame** — o demarcador interativo (`demarcar_zona.py`) grava exatamente esse formato.
 
 > Utilitário de **desenvolvimento**, fora do pipeline de produção: grava apenas coordenadas em texto YAML, nunca imagens ou dados de pessoas.

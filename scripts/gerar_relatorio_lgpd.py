@@ -594,7 +594,7 @@ A(mk_table(
      ['<font face="Courier">main.py</font>', '124',
       'Orquestra o loop: captura → rastreio → zonas → overlay → HUD. Fixa o alvo de 5 FPS.',
       'Nenhuma chamada de persistência; nada sai do processo.'],
-     ['<font face="Courier">scripts/demarcar_zona.py</font>', '263',
+     ['<font face="Courier">demarcar_zona.py</font>', '263',
       'Utilitário de desenvolvimento para demarcar o ROI com o mouse e gravar as coordenadas no YAML.',
       '<b>Fora do pipeline de produção.</b> Grava apenas texto (coordenadas), nunca imagem.']],
     [34 * mm, 13 * mm, 73 * mm, 50 * mm], fs=8.0))
@@ -654,7 +654,7 @@ A(p('Durante a validação com a webcam foi corrigido um caso real de operação
 
 A(h2('3.5 Ferramenta de demarcação interativa de zonas'))
 A(p('Para eliminar a edição manual de coordenadas no arquivo <font face="Courier">config/zonas.yaml</font>, '
-    'foi implementado o utilitário <font face="Courier">scripts/demarcar_zona.py</font>: um '
+    'foi implementado o utilitário <font face="Courier">demarcar_zona.py</font>: um '
     'demarcador por clique/arraste com alinhamento automático de arestas (<font face="Courier">a</font>), '
     'retângulo perfeito (<font face="Courier">r</font>), desfazer (<font face="Courier">u</font>), '
     'salvar (<font face="Courier">s</font>), limpar (<font face="Courier">c</font>) e sair '
@@ -919,7 +919,7 @@ A(mk_table(
       'modo/região/binário configuráveis por zona.',
       'Planejamento da Fase 7 (requisito DWL-02).', 'Dormante — protótipo validado'],
      ['<b>SEED-261015-demarcador-zonas-roi</b> — Demarcador interativo',
-      'MVP já implementado em <i>scripts/demarcar_zona.py</i>: traçado por clique, alinhamento '
+      'MVP já implementado em <i>demarcar_zona.py</i>: traçado por clique, alinhamento '
       'automático, retângulo, undo.',
       'Preparação da Fase 5 (CRUD de zonas no dashboard).', 'Dormante — MVP entregue']],
     [46 * mm, 66 * mm, 38 * mm, 20 * mm], fs=8.0))
@@ -1406,7 +1406,7 @@ A(mk_table(
       'capacidade 50'],
      ['Execução', '<font face="Courier">./.venv/bin/python main.py [índice|arquivo]</font> — '
       'alvo de 5 FPS; tecla <font face="Courier">q</font> encerra'],
-     ['Calibração de zonas', '<font face="Courier">./.venv/bin/python scripts/demarcar_zona.py 0</font>'],
+     ['Calibração de zonas', '<font face="Courier">./.venv/bin/python demarcar_zona.py 0</font>'],
      ['Testes', '<font face="Courier">./.venv/bin/python -m pytest</font> — 33 testes, ~10 s'],
      ['Documentação legal e de contexto', '<font face="Courier">.planning/context/</font> '
       '(parecer LGPD/Marco Civil, arquitetura, plantas/câmeras, banco, diretrizes) e '

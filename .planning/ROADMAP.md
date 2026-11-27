@@ -201,8 +201,8 @@ Ideias validadas, documentadas mas não em roadmap imediato — aguardando trigg
 ### SEED-261015-demarcador-zonas-roi: Demarcador Interativo de Zonas ROI por Clique
 
 - **Plantado em:** 2026-10-15
-- **Status:** Dormant (mas com MVP implementado em `scripts/demarcar_zona.py`)
+- **Status:** Dormant (mas com MVP implementado em `demarcar_zona.py`)
 - **Trigger:** Preparação para Fase 5 (Dashboard CRUD de zonas com interface gráfica)
 - **Escopo:** Utilitário local (não faz parte do pipeline de produção) com interface OpenCV para demarcar polígonos de ROI por clique, edição de pontos, alinhamento automático (`a`), retângulo perfeito (`r`), desfazer (`u`)
-- **Localização:** `.planning/seeds/SEED-261015-demarcador-zonas-roi.md` e `scripts/demarcar_zona.py`
+- **Localização:** `.planning/seeds/SEED-261015-demarcador-zonas-roi.md` e `demarcar_zona.py`
 - **Motivo:** Eliminar edição manual de coordenadas em YAML; preparar base para futuro dashboard interativo

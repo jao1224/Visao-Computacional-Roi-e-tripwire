@@ -16,10 +16,10 @@ A definição atual de zonas ROI em `config/zonas.yaml` exige digitação manual
 O usuário necessita de um demarcador visual simples e interativo para traçar polígonos sobre o frame da câmera/webcam/vídeo com cliques do mouse, gerando ou atualizando a configuração sem edição manual de números.
 
 ## Restrições & Isolamento
-- **Não deve subir para o pipeline principal do produto:** Deve residir como script utilitário de suporte local (`scripts/demarcar_zona.py`), sem alterar a inferência limpa do `main.py` nem afetar a conformidade de testes ou build de produção.
+- **Não deve subir para o pipeline principal do produto:** Deve residir como script utilitário de suporte local (`demarcar_zona.py`), sem alterar a inferência limpa do `main.py` nem afetar a conformidade de testes ou build de produção.
 - **Formato compatível:** Deve salvar as coordenadas respeitando estritamente o schema exigido por `zona.carregar_zonas` em `config/zonas.yaml`.
 
-## Design do Utilitário (`scripts/demarcar_zona.py`)
+## Design do Utilitário (`demarcar_zona.py`)
 1. **Entrada de vídeo:** Suporta índice de webcam (padrão `0`) ou caminho de vídeo/stream.
 2. **Interação com OpenCV (`cv2.setMouseCallback`):**
    - **Clique com Botão Esquerdo:** Adiciona vértice ao polígono do ROI e desenha linhas temporárias.

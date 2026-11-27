@@ -3,7 +3,7 @@
 Utilitário local de calibração interativa de ROI com recursos de edição e alinhamento automático.
 
 Uso:
-    python scripts/demarcar_zona.py [fonte] [--camera camera_0] [--zona hall]
+    python demarcar_zona.py [fonte] [--camera camera_0] [--zona hall]
 """
 import argparse
 import math
