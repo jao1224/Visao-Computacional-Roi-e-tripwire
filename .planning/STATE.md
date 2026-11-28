@@ -1,19 +1,19 @@
 ---
 gsd_state_version: "1.0"
 milestone: v1.0
-current_phase: 06
-current_phase_name: Multi-câmera e ingestão RTSP
-status: Phase 06 complete, ready for Phase 06.5
-last_updated: "2026-11-28T01:35:00Z"
-last_activity: 2026-11-27
-state_head: 84ce1360c1f1811906b07b7245cfe2aa5e900267
+current_phase: 06.5
+current_phase_name: Interface de administração de câmeras e zonas
+status: Phase 06.5 planejada (3 planos), pronta para execução
+stopped_at: Phase 6.5 context gathered and plans written
+last_updated: "2026-11-28T01:49:07.831Z"
+last_activity: 2026-11-28
+state_head: db5036e533c0b01ebe5987a549f7dfeabf1a83ec
 progress:
-  total_phases: 9
+  total_phases: 10
   completed_phases: 6
-  total_plans: 17
+  total_plans: 20
   completed_plans: 17
 milestone_name: milestone
-stopped_at: Phase 6 complete
 last_activity_desc: "Reconciliação documental completa com o planejamento vigente (16 commits): plano mestre, docs 01-09, parecer LGPD/MCI, roadmap, requisitos, mapa do codebase e README realinhados ao escopo ROI-only (ocupação por área, tripwire desativado). Relatório de conformidade v1.1 publicado (26 pág., nova seção 5.7 sobre não-identificação). Implementação: config/data.yaml sem caminho absoluto de máquina e scripts de treino/validação com resolução correta do descritor. Fase 3 concluída: schema restrito a agregados, fila em memória, batch writer idempotente fora do hot-loop, integração no pipeline e validação contra PostgreSQL 16"
 ---
 
@@ -26,13 +26,13 @@ Total Phases: 9
 See: .planning/PROJECT.md (updated 2026-10-08)
 
 **Core value:** Contagem, fluxo e permanência por zona — confiáveis e em tempo real — com zero biometria (saída 100% agregada, LGPD por design).
-**Current focus:** Phase 06 — Multi-câmera e ingestão RTSP (concluída)
+**Current focus:** Phase 06.5 — Interface de administração de câmeras e zonas (planejada)
 
 ## Current Position
 
-Phase: 06 (Multi-câmera e ingestão RTSP) — COMPLETE
-Plan: 1 of 1 completed
-Status: Phase 06 complete, ready for Phase 06.5
+Phase: 06.5 (Interface de administração de câmeras e zonas) — PLANNED
+Plan: 0 of 3 completed
+Status: Phase 06.5 planejada, pronta para execução
 Last activity: 2026-11-28
 
 Progress: [██████░░░░] 67%
@@ -88,3 +88,9 @@ Recent decisions affecting current work:
 - Suite de testes: 99 passed com `DB_TESTE=1`; 78 passed / 21 skipped sem banco
 - Phase 05 concluída (2026-11-27): WebSocket ao vivo, séries com filtro de período, histograma e docker-compose — ver `05-VERIFICATION.md`
 - Correções pós-verificação: ocupação máxima por janela, gráficos ao vivo, filtro de período no histograma, escala do ROI pela resolução da fonte e séries de pico/área opcionais
+
+## Session
+
+**Last session:** 2026-11-28T01:49:07.740Z
+**Stopped at:** Phase 6.5 context gathered and plans written
+**Resume file:** .planning/phases/06.5-interface-de-administra-o-de-c-meras-e-zonas-inserted-2026-1/06.5-CONTEXT.md
