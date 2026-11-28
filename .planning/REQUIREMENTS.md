@@ -14,7 +14,7 @@
 ### Ingestão (ING)
 
 - [x] **ING-01**: Sistema processa webcam e arquivos de vídeo-amostra como fonte de vídeo (v1 = desenvolvimento)
-- [ ] **ING-02**: Processa múltiplas câmeras RTSP simultaneamente, com reconexão automática (backoff exponencial) e watchdog de latência/staleness
+- [x] **ING-02**: Processa múltiplas câmeras RTSP simultaneamente, com reconexão automática (backoff exponencial) e watchdog de latência/staleness
 - [x] **ING-03**: Frames são voláteis (RAM) e descartados após inferência — nenhuma imagem/frame/crop toca disco, log ou backup
 
 ### Contagem (CNT)
@@ -58,7 +58,7 @@
 
 ### Operação (OPS)
 
-- [ ] **OPS-01**: Falha/reconexão de câmera não corrompe contagens (sessões fechadas, ocupação reconciliada, tracker resetado)
+- [x] **OPS-01**: Falha/reconexão de câmera não corrompe contagens (sessões fechadas, ocupação reconciliada, tracker resetado)
 - [x] **OPS-02**: Ambiente reproduzível (docker-compose: PostgreSQL + API + dashboard)
 - [ ] **OPS-03**: Plano de resposta a incidente de segurança com comunicação à ANPD/titulares (LGPD art. 48)
 
@@ -102,8 +102,8 @@
 | DSH-01 | Phase 5: Dashboard web | Complete |
 | DSH-02 | Phase 5: Dashboard web | Complete |
 | OPS-02 | Phase 5: Dashboard web | Complete |
-| ING-02 | Phase 6: Multi-câmera e RTSP | Pending |
-| OPS-01 | Phase 6: Multi-câmera e RTSP | Pending |
+| ING-02 | Phase 6: Multi-câmera e RTSP | Complete |
+| OPS-01 | Phase 6: Multi-câmera e RTSP | Complete |
 | DWL-01 | Phase 7: Dwell e heatmap agregado | Pending |
 | DWL-02 | Phase 7: Dwell e heatmap agregado | Pending |
 | DSH-03 | Phase 7: Dwell e heatmap agregado | Pending |

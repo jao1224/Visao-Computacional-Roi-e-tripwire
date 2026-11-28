@@ -15,7 +15,7 @@ O sistema nasce do detector existente (`main.py`, YOLO CrowdHuman) e evolui em 9
 - [x] **Phase 3: Persistência PostgreSQL (fila + escrita em lote)** - Schema só com configuração e métricas agregadas; I/O de banco fora do loop de vídeo
 - [x] **Phase 4: API FastAPI de métricas e conformidade Marco Civil** - Endpoints somente-leitura, TTL de retenção e logs de acesso de 6 meses
 - [x] **Phase 5: Dashboard web de ocupação e séries** - Ocupação ao vivo (WebSocket), séries com filtro de período e ambiente reproduzível (docker-compose)
-- [ ] **Phase 6: Multi-câmera e ingestão RTSP** - Múltiplos streams simultâneos com reconexão, watchdog e reconexão sem corromper contagens
+- [x] **Phase 6: Multi-câmera e ingestão RTSP** - Múltiplos streams simultâneos com reconexão, watchdog e reconexão sem corromper contagens (completed 2026-11-28)
 - [ ] **Phase 7: Analytics de permanência e heatmap agregado** - Dwell por zona (ROI) e heatmap de densidade agregado exibidos no dashboard
 - [ ] **Phase 8: Validação de qualidade e testes automatizados** - Suíte de testes das regras críticas e acurácia contra marcação manual em pico
 - [ ] **Phase 9: Conformidade LGPD e preparação para produção** - Auditoria de código, RIPD/LIA/ROPA, aviso/encarregado e plano de resposta a incidente
@@ -143,7 +143,10 @@ Plans:
   3. Stream que trava é detectado pelo watchdog (staleness) e reconectado com backoff exponencial, sem intervenção manual
   4. Com N câmeras, a latência/frescor por câmera permanece dentro do orçamento (benchmark no hardware real documentado)
 
-**Plans**: TBD
+**Plans**: 1 completed
+
+**Wave 1**
+- [x] 06-01-PLAN.md — Multi-câmera (índice/arquivo/RTSP), watchdog com backoff, reconciliação na queda e benchmark com MediaMTX local
 
 ### Phase 6.5: Interface de administração de câmeras e zonas (INSERTED 2026-11-27)
 
@@ -208,10 +211,15 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 |-------|--------|-----------------|
 | 01 | ✅ Complete | 2026-10-08 |
 | 02 | ✅ Complete | 2026-10-12 |
-| 03 | ⏳ Pending | — |
-| ... | ... | ... |
+| 03 | ✅ Complete | 2026-10-21 |
+| 04 | ✅ Complete | 2026-11-27 |
+| 05 | ✅ Complete | 2026-11-27 |
+| 06 | ✅ Complete | 2026-11-28 |
+| 07 | ⏳ Pending | — |
+| 08 | ⏳ Pending | — |
+| 09 | ⏳ Pending | — |
 
-**Posição atual (2026-10-21):** 2/9 fases concluídas (22%) · 6/27 requisitos concluídos · 33 testes verdes (`./.venv/bin/python -m pytest`) · próxima fase: **Phase 3 — Persistência PostgreSQL** (API-01, QUA-01), ainda não iniciada.
+**Posição atual (2026-11-28):** 6/9 fases concluídas (67%) · 16/27 requisitos concluídos · 115 testes verdes com PostgreSQL (`DB_TESTE=1 ... pytest tests/ -q`) · próxima fase: **Phase 6.5 — Interface de administração de câmeras e zonas**.
 
 ---
 

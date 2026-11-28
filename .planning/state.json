@@ -31,7 +31,7 @@
     {
       "number": "6",
       "name": "Multi-câmera e ingestão RTSP",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "7",
@@ -54,5 +54,5 @@
     "label": "Show progress",
     "reason": "Unsure of state — showing progress"
   },
-  "updated_at": "2026-11-28T00:42:00Z"
+  "updated_at": "2026-11-28T01:35:00Z"
 }
