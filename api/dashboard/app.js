@@ -3,6 +3,7 @@
 let chartSerie = null;
 let chartHist = null;
 let filtroManual = false;
+let extrasVisiveis = false;
 const local = d => d.toLocaleString('sv-SE').replace(' ', 'T').slice(0, 16);
 
 async function carregarZonas() {
@@ -27,6 +28,17 @@ function paramsPeriodo(zona) {
   if (inicio) params.set('inicio', new Date(inicio).toISOString());
   if (filtroManual && fim) params.set('fim', new Date(fim).toISOString());
   return params;
+}
+
+function alternarExtras() {
+  extrasVisiveis = !extrasVisiveis;
+  if (chartSerie) {
+    chartSerie.setDatasetVisibility(1, extrasVisiveis);
+    chartSerie.setDatasetVisibility(2, extrasVisiveis);
+    chartSerie.update();
+  }
+  document.getElementById('toggle-extras').textContent =
+    extrasVisiveis ? 'Ocultar pico e área' : 'Mostrar pico e área';
 }
 
 async function atualizarSeries() {
@@ -72,7 +84,10 @@ async function atualizarSeries() {
     options: {
       responsive: true,
       plugins: {
-        legend: { display: true, labels: { color: '#8b95a9', boxWidth: 14, font: { size: 11 } } },
+        legend: {
+          display: true, onClick: () => false,
+          labels: { color: '#8b95a9', boxWidth: 14, font: { size: 11 } },
+        },
       },
       scales: {
         y: { beginAtZero: true, grid: { color: '#232a3a' }, ticks: { color: '#8b95a9' } },
@@ -85,6 +100,9 @@ async function atualizarSeries() {
       }
     }
   });
+  // Visibilidade vive no meta do Chart.js: reaplicar depois de recriar o gráfico.
+  chartSerie.setDatasetVisibility(1, extrasVisiveis);
+  chartSerie.setDatasetVisibility(2, extrasVisiveis);
 
   await atualizarHistograma(zona);
 }

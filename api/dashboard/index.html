@@ -150,6 +150,11 @@
     }
     button:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(255,180,84,.3); }
     button:active { transform: translateY(0); }
+    button.btn-toggle {
+      background: transparent; color: var(--accent-2); border-color: var(--line);
+      font-weight: 500; padding: .55rem .9rem;
+    }
+    button.btn-toggle:hover { border-color: var(--accent-2); box-shadow: none; }
 
     /* ---- gráficos ---- */
     .chart-panel {
@@ -195,6 +200,7 @@
       <label>Início <input type="datetime-local" id="inicio-input"></label>
       <label>Fim <input type="datetime-local" id="fim-input"></label>
       <button onclick="atualizarSeries()">Consultar</button>
+      <button type="button" class="btn-toggle" id="toggle-extras" onclick="alternarExtras()">Mostrar pico e área</button>
     </div>
     <div class="grid-2">
       <div class="chart-panel">

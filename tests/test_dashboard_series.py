@@ -106,5 +106,18 @@ def test_serie_mostra_pico_e_area():
     assert "d.ocupacao_maxima" in codigo
     assert "d.pct_area_media" in codigo
     assert "yAxisID: 'yArea'" in codigo
-    assert "legend: { display: true" in codigo
+    assert "display: true, onClick: () => false" in codigo
     assert "média, pico e área ocupada" in INDEX.read_text(encoding="utf-8")
+
+
+def test_extras_ocultos_por_padrao_com_botao():
+    """Pico e área só aparecem quando o usuário pedir; estado sobrevive ao redraw."""
+    codigo = APP_JS.read_text(encoding="utf-8")
+    html = INDEX.read_text(encoding="utf-8")
+    assert "let extrasVisiveis = false;" in codigo
+    assert "function alternarExtras()" in codigo
+    assert codigo.count("chartSerie.setDatasetVisibility(1, extrasVisiveis)") == 2
+    assert codigo.count("chartSerie.setDatasetVisibility(2, extrasVisiveis)") == 2
+    assert 'id="toggle-extras"' in html
+    assert 'onclick="alternarExtras()"' in html
+    assert "Mostrar pico e área" in html
