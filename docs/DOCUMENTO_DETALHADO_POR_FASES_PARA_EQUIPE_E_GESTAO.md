@@ -329,7 +329,7 @@ Com **apenas essa linha** já conseguimos responder: *"Qual foi a ocupação mé
 ---
 
 ### FASE 4: API FastAPI de métricas e conformidade Marco Civil
-**Status:** ⏳ PENDENTE | **Foco:** Disponibilizar números agregados com governança
+**Status:** ✅ CONCLUÍDA (2026-11-27) | **Foco:** Disponibilizar números agregados com governança
 
 #### Objetivo
 Criar uma API **apenas para consulta** dos dados já agregados, com logs e regras claras.
@@ -573,7 +573,7 @@ Formalizar tudo que foi feito por design e ter documentos prontos para auditoria
 | **1º** | Fase 1 | ✅ Concluída | Base e privacidade |
 | **2º** | Fase 2 | ✅ Concluída | ROI + interseção de área |
 | **3º** | Fase 3 | ⏳ Próxima | Banco + fila + escrita em lote |
-| **4º** | Fase 4 | ⏳ A seguir | API + logs + Marco Civil |
+| **4º** | Fase 4 | ✅ Concluída | API + logs + Marco Civil |
 | **5º** | Fase 5 | ⏳ A seguir | Dashboard para gestão |
 | **6º** | Fase 6 | ⏳ A seguir | Multi-câmera + reconexão |
 | **7º** | Fase 7 | ⏳ A seguir | Dwell + heatmap agregados |

@@ -94,7 +94,7 @@
 | Aviso de monitoramento afixado nas áreas | art. 6º IV | Operação do hotel | ⏳ Pendente (Fase 9) |
 | Encarregado (DPO) com contato publicado | art. 41, Res. ANPD 18/2024 | Direção | ⏳ Pendente (Fase 9) |
 | Plano de resposta a incidente | art. 48 | TI + Encarregado | ⏳ Pendente (Fase 9) |
-| TTL documentado e aplicado por tipo de métrica | art. 16 | Backend (Fase 4) | ⏳ Pendente (Fase 4) |
-| Logs de acesso retidos 6 meses sob sigilo | Marco Civil art. 15 | Backend (Fase 4) | ⏳ Pendente (Fase 4) |
+| TTL documentado e aplicado por tipo de métrica | art. 16 | Backend (Fase 4) | ✅ Concluído (Fase 4) |
+| Logs de acesso retidos 6 meses sob sigilo | Marco Civil art. 15 | Backend (Fase 4) | ✅ Concluído (Fase 4) |
 
 **Nenhuma câmera real com hóspedes pode ser ligada antes do fechamento desta lista.**

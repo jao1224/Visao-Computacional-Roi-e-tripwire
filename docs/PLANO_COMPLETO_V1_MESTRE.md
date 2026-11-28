@@ -107,9 +107,9 @@ Todos os IDs abaixo aparecem nos cabeçalhos `*Requisitos:*` das Fases 3–9. Fo
 | ID | Descrição | Status | Fase |
 |---|---|---|---|
 | **API-01** | Persistir **apenas métricas agregadas** no PostgreSQL, com escrita assíncrona em lote fora do loop de vídeo. | **Pendente** | Fase 3 |
-| **API-02** | Disponibilizar **API FastAPI somente-leitura** para consulta de métricas agregadas. | **Pendente** | Fase 4 |
-| **API-03** | Implementar **logs de acesso** auditáveis com retenção por **6 meses** conforme Marco Civil da Internet (Lei 12.965/2014). | **Pendente** | Fase 4 |
-| **API-04** | Aplicar **política de TTL/expurgo** para métricas, respeitando os princípios de minimização e limitação de retenção. | **Pendente** | Fase 4 |
+| **API-02** | Disponibilizar **API FastAPI somente-leitura** para consulta de métricas agregadas. | **Concluído** | Fase 4 |
+| **API-03** | Implementar **logs de acesso** auditáveis com retenção por **6 meses** conforme Marco Civil da Internet (Lei 12.965/2014). | **Concluído** | Fase 4 |
+| **API-04** | Aplicar **política de TTL/expurgo** para métricas, respeitando os princípios de minimização e limitação de retenção. | **Concluído** | Fase 4 |
 
 #### Analytics & Permanência (DWL)
 
@@ -265,7 +265,7 @@ Schema relacional PostgreSQL restrito a **configuração e métricas agregadas**
 ---
 
 ### Fase 4 — API FastAPI de métricas e conformidade Marco Civil
-* **Status:** Pendente
+* **Status:** Concluída (2026-11-27)
 * **Dependências:** Fase 3
 * **Requisitos:** API-02, API-03, API-04
 

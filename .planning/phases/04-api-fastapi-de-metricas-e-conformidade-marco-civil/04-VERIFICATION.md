@@ -17,6 +17,7 @@
 
 | Invariante | Evidência | Veredito |
 |---|---|---|
+| Documentação interativa (plano mestre) | FastAPI expõe `/docs` e `/openapi.json`; o spec lista as 8 rotas HTTP, inclusive heatmap e dwell | PASS |
 | Somente GET/WS (nenhuma escrita pela API) | `@router.get` em todos os endpoints de `api/routers` | PASS |
 | Purge nunca apaga log com menos de 180 dias | `test_logs_retenidos_ate_180_dias` | PASS |
 | Falha ao gravar log não derruba a resposta | `_registrar_acesso` captura exceção e avisa no stderr | PASS |
