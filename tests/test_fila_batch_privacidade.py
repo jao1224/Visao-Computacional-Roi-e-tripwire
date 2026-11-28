@@ -195,7 +195,9 @@ def test_seed_le_zonas_do_yaml():
     cameras, zonas = linhas_de_config()
 
     assert ('camera_0', 'camera_0', 'camera_0') in cameras
+    assert ('camera_1', 'camera_1', 'camera_1') in cameras
     hall = next(z for z in zonas if z[0] == 'hall')
+    assert any(z[0] == 'hall_secundario' for z in zonas)
     assert hall[2] == 'roi'
     assert hall[4] == 50
     assert len(__import__('json').loads(hall[3])) == 4

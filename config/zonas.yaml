@@ -10,3 +10,15 @@ camera_0:
     - [509, 6]
     - [611, 429]
     - [29, 429]
+# Segunda fonte da simulação multi-câmera (webcam + vídeo-amostra ou RTSP local).
+camera_1:
+  capacidade: 50
+  resolucao_referencia: [640, 480]
+  zonas:
+  - id: hall_secundario
+    tipo: roi
+    pontos:
+    - [29, 182]
+    - [509, 6]
+    - [611, 429]
+    - [29, 429]

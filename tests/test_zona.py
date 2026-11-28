@@ -70,6 +70,12 @@ def test_zonas_yaml_camera0():
     assert hall['capacidade'] == 50
 
 
+def test_zonas_yaml_camera1_simulacao():
+    zonas = zona.carregar_zonas('camera_1')
+    assert [z['id'] for z in zonas] == ['hall_secundario']
+    assert zonas[0]['capacidade'] == 50
+
+
 def test_carregar_zonas(tmp_path):
     conteudo = (
         'camera_0:\n'
