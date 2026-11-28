@@ -80,7 +80,8 @@ def main():
 
     # Persistência fora do hot-loop: aqui só acumula em RAM e enfileira.
     fila = FilaAgregados()
-    janela = JanelaAgregada(janela_segundos=int(os.getenv('DB_JANELA_SEGUNDOS', '60')))
+    janela = JanelaAgregada(janela_segundos=int(os.getenv('DB_JANELA_SEGUNDOS', '60')),
+                            camera_id=camera_id)
     writer = BatchWriter(fila)
     writer.start()
 
@@ -95,19 +96,28 @@ def main():
         result = rastreio.rastrear(model, frame)
         caixas = rastreio.extrair_caixas(result)
 
+        # Estado de rastreio só em RAM: usado pela poda e pelo dwell efêmero.
+        for tid, _xyxy, _conf in caixas:
+            st = track_states.setdefault(tid, {'ultimo_frame_visto': frame_idx})
+            st['ultimo_frame_visto'] = frame_idx
 
+        concluidos = []
         zona.atualizar_ocupacao(caixas, zonas, estado, agora=capture_ts,
-                                track_states=track_states, frame_shape=frame.shape)
+                                track_states=track_states, frame_shape=frame.shape,
+                                dwell_concluidos=concluidos)
+        janela.adicionar_dwell(concluidos)
+        janela.adicionar_frame(caixas, frame.shape)
         zona.podar_track_states(track_states, frame_idx)
         frame_idx += 1
 
-        # Acumula só números por zona; zero I/O aqui.
+        # Acumula só números agregados; zero I/O aqui.
         agora_loop = time.time()
         for z in zonas:
             est_z = estado.get(z['id'])
             if isinstance(est_z, dict):
                 janela.adicionar(z['id'], est_z.get('ocupacao', 0), est_z.get('pct_area', 0.0))
         if janela.deve_fechar(agora_loop):
+            janela.adicionar_dwell(zona.fechar_dwells_ativos(track_states, agora_loop))
             for evento in janela.fechar_janela():
                 fila.put(evento)
 
@@ -134,6 +144,7 @@ def main():
     cv2.destroyAllWindows()
 
     # Fecha a última janela e deixa o writer drenar a fila.
+    janela.adicionar_dwell(zona.fechar_dwells_ativos(track_states, time.time()))
     for evento in janela.fechar_janela():
         fila.put(evento)
     writer.parar()

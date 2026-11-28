@@ -37,3 +37,12 @@ def test_importa_modulos():
         conteudo = arquivo.read()
     for token in ['import captura', 'import rastreio', 'import overlay']:
         assert token in conteudo
+
+
+def test_pipeline_alimenta_heatmap_e_dwell_no_hot_loop():
+    with open(os.path.join(RAIZ, 'main.py'), encoding='utf-8') as arquivo:
+        conteudo = arquivo.read()
+    for token in ['camera_id=camera_id', 'janela.adicionar_frame(caixas, frame.shape)',
+                  'janela.adicionar_dwell(concluidos)', 'zona.fechar_dwells_ativos(',
+                  'track_states.setdefault(tid']:
+        assert token in conteudo

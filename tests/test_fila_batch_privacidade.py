@@ -236,3 +236,99 @@ def test_gravacao_real_contra_postgres():
     finally:
         conn.close()
 
+
+def test_agregador_heatmap_e_dwell_sem_dados_por_pessoa():
+    janela = JanelaAgregada(janela_segundos=60, camera_id='camera_0', grade=(2, 2))
+    janela.adicionar_frame(
+        [(7, (10, 10, 30, 40), 0.9), (8, (70, 10, 90, 40), 0.9),
+         (9, (30, 60, 50, 90), 0.8)],
+        (100, 100),
+    )
+    janela.adicionar_dwell([('hall', 12.4), ('hall', 7), ('hall', 0.1)])
+
+    eventos = janela.fechar_janela()
+    heat = next(ev for ev in eventos if 'celulas' in ev)
+    dwell = next(ev for ev in eventos if 'n_permanencias' in ev)
+
+    assert heat['codigo_camera'] == 'camera_0'
+    assert heat['grade'] == [2, 2]
+    assert [tuple(c) for c in heat['celulas']] == [(0, 0, 1), (0, 1, 1), (1, 0, 1)]
+    assert (dwell['n_permanencias'], dwell['soma_segundos']) == (2, 19)
+    assert (dwell['min_segundos'], dwell['max_segundos']) == (7, 12)
+    for ev in eventos:
+        for chave in CHAVES_VETADAS:
+            assert chave not in ev
+    assert janela.celulas == {}
+    assert janela.dwell_por_zona == {}
+
+
+class _CursorComCameras(_CursorFalso):
+    def fetchall(self):
+        if self.sqls and 'FROM cameras' in self.sqls[-1][0]:
+            return [('camera_0', 3)]
+        return super().fetchall()
+
+
+def test_writer_grava_heatmap_e_dwell_agregados(monkeypatch):
+    conn = _ConnFalsa(_CursorComCameras())
+    monkeypatch.setattr(bw.psycopg2, 'connect', lambda **_: conn)
+    gravados = []
+    monkeypatch.setattr(bw, 'execute_values', lambda cur, sql, values: gravados.append((sql, values)))
+
+    inicio, fim = '2026-10-28T10:00:00+00:00', '2026-10-28T10:01:00+00:00'
+    bw.BatchWriter(FilaAgregados()).gravar_lote([
+        {'codigo_camera': 'camera_0', 'janela_inicio': inicio, 'janela_fim': fim,
+         'grade': [2, 2], 'celulas': [[0, 1, 4]]},
+        {'codigo_zona': 'hall', 'janela_inicio': inicio, 'janela_fim': fim,
+         'n_permanencias': 2, 'soma_segundos': 19, 'min_segundos': 7, 'max_segundos': 12},
+    ])
+
+    assert conn.commitou is True
+    assert len(gravados) == 2
+    assert gravados[0][0] is bw.SQL_HEATMAP
+    assert gravados[0][1] == [(3, inicio, fim, 0, 1, 4)]
+    assert gravados[1][0] is bw.SQL_DWELL
+    assert gravados[1][1] == [(1, inicio, fim, 2, 19, 7, 12)]
+
+
+@pytest.mark.skipif(os.getenv('DB_TESTE') != '1',
+                    reason='defina DB_TESTE=1 (e DB_*) para validar contra PostgreSQL real')
+def test_writer_grava_heatmap_e_dwell_no_banco_e_api_le():
+    from fastapi.testclient import TestClient
+
+    from api.main import app
+    from db.seed import main as seed
+
+    inicio = '2099-02-01T00:00:00+00:00'
+    fim = '2099-02-01T00:01:00+00:00'
+    conn = bw.psycopg2.connect(**bw.get_conn_params())
+    try:
+        seed()
+        with conn.cursor() as cur:
+            cur.execute('DELETE FROM heatmap_densidade_camada WHERE janela_inicio >= %s', (inicio,))
+            cur.execute('DELETE FROM dwell_agregado_zona WHERE janela_inicio >= %s', (inicio,))
+        conn.commit()
+        bw.BatchWriter(FilaAgregados()).gravar_lote([
+            {'codigo_camera': 'camera_0', 'janela_inicio': inicio, 'janela_fim': fim,
+             'grade': [2, 2], 'celulas': [[1, 1, 5]]},
+            {'codigo_zona': 'hall', 'janela_inicio': inicio, 'janela_fim': fim,
+             'n_permanencias': 2, 'soma_segundos': 19, 'min_segundos': 7, 'max_segundos': 12},
+        ])
+    finally:
+        conn.close()
+
+    cliente = TestClient(app)
+    try:
+        inicio_url = '2099-02-01T00:00:00Z'  # '+' vira espaço na query string
+        heat = cliente.get(f'/metricas/heatmap?inicio={inicio_url}').json()
+        dwell = cliente.get(f'/metricas/dwell?inicio={inicio_url}').json()
+        assert any(p['grade_x'] == 1 and p['grade_y'] == 1 and p['contador'] == 5 for p in heat)
+        assert any(p['n_permanencias'] == 2 and p['soma_segundos'] == 19 for p in dwell)
+    finally:
+        conn = bw.psycopg2.connect(**bw.get_conn_params())
+        with conn.cursor() as cur:
+            cur.execute('DELETE FROM heatmap_densidade_camada WHERE janela_inicio >= %s', (inicio,))
+            cur.execute('DELETE FROM dwell_agregado_zona WHERE janela_inicio >= %s', (inicio,))
+        conn.commit()
+        conn.close()
+

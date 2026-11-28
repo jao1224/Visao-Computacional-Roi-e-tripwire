@@ -20,6 +20,20 @@ SQL_METRICAS = """
     ON CONFLICT (zona_id, janela_inicio, janela_fim) DO NOTHING
 """
 
+SQL_HEATMAP = """
+    INSERT INTO heatmap_densidade_camada
+        (camera_id, janela_inicio, janela_fim, grade_x, grade_y, contador)
+    VALUES %s
+    ON CONFLICT (camera_id, janela_inicio, janela_fim, grade_x, grade_y) DO NOTHING
+"""
+
+SQL_DWELL = """
+    INSERT INTO dwell_agregado_zona
+        (zona_id, janela_inicio, janela_fim, n_permanencias, soma_segundos, min_segundos, max_segundos)
+    VALUES %s
+    ON CONFLICT (zona_id, janela_inicio, janela_fim) DO NOTHING
+"""
+
 
 class BatchWriter(threading.Thread):
     """Consome a fila e grava em lote. Zonas precisam existir no banco (db/seed.py)."""
@@ -92,17 +106,35 @@ class BatchWriter(threading.Thread):
                 raise ValueError(f'Lote {batch_id} contém dados por-pessoa')
         cur = self._conexao().cursor()
         try:
-            mapa = self._resolver_zonas(cur, {ev['codigo_zona'] for ev in lote})
-            desconhecidas = {ev['codigo_zona'] for ev in lote} - mapa.keys()
+            zonas = {ev['codigo_zona'] for ev in lote if 'codigo_zona' in ev}
+            mapa = self._resolver_zonas(cur, zonas)
+            desconhecidas = zonas - mapa.keys()
             if desconhecidas:
                 print(f'[Aviso] Lote {batch_id}: zona(s) não cadastrada(s) ignorada(s): {sorted(desconhecidas)}')
-            values = [
+            cameras = {ev['codigo_camera'] for ev in lote if 'codigo_camera' in ev}
+            mapa_cameras = self._resolver_cameras(cur, cameras)
+
+            metricas = [
                 (mapa[ev['codigo_zona']], ev['janela_inicio'], ev['janela_fim'],
                  ev['ocupacao_media'], ev['pct_area_media'], ev['ocupacao_maxima'])
-                for ev in lote if ev['codigo_zona'] in mapa
+                for ev in lote if 'codigo_zona' in ev and ev['codigo_zona'] in mapa
+                and 'ocupacao_media' in ev
             ]
-            if values:
-                execute_values(cur, SQL_METRICAS, values)
+            heatmap = [
+                (mapa_cameras[ev['codigo_camera']], ev['janela_inicio'], ev['janela_fim'],
+                 gx, gy, contador)
+                for ev in lote if 'codigo_camera' in ev and ev['codigo_camera'] in mapa_cameras
+                for gx, gy, contador in ev.get('celulas', [])
+            ]
+            dwell = [
+                (mapa[ev['codigo_zona']], ev['janela_inicio'], ev['janela_fim'],
+                 ev['n_permanencias'], ev['soma_segundos'], ev['min_segundos'], ev['max_segundos'])
+                for ev in lote if 'codigo_zona' in ev and ev['codigo_zona'] in mapa
+                and 'n_permanencias' in ev
+            ]
+            for sql, values in ((SQL_METRICAS, metricas), (SQL_HEATMAP, heatmap), (SQL_DWELL, dwell)):
+                if values:
+                    execute_values(cur, sql, values)
             self._conn.commit()
             cur.close()
         except Exception:
@@ -111,7 +143,15 @@ class BatchWriter(threading.Thread):
             raise
 
     def _resolver_zonas(self, cur, codigos):
+        if not codigos:
+            return {}
         cur.execute('SELECT codigo_zona, id FROM zonas WHERE codigo_zona = ANY(%s)', (list(codigos),))
+        return dict(cur.fetchall())
+
+    def _resolver_cameras(self, cur, codigos):
+        if not codigos:
+            return {}
+        cur.execute('SELECT codigo_camera, id FROM cameras WHERE codigo_camera = ANY(%s)', (list(codigos),))
         return dict(cur.fetchall())
 
     def _conexao(self):

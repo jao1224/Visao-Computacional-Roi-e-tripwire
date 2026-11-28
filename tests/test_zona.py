@@ -282,3 +282,24 @@ def test_desenhos_retornam_frame():
     r3 = overlay.desenhar_contadores(frame, estado)
     assert r2 is None and r3 is None
     assert not np.array_equal(frame, antes)
+
+
+def test_dwell_efemero_fecha_ao_sair_e_ao_limite_da_janela():
+    zonas = [_zona_roi()]
+    estado = {'dia_atual': None}
+    tracks = {1: {'ultimo_frame_visto': 0}}
+    concluidos = []
+
+    zona.atualizar_ocupacao([caixa_bottom(1, 300, 200)], zonas, estado,
+                            agora=10.0, track_states=tracks, dwell_concluidos=concluidos)
+    zona.atualizar_ocupacao([caixa_bottom(1, 300, 200)], zonas, estado,
+                            agora=14.0, track_states=tracks, dwell_concluidos=concluidos)
+    assert concluidos == []
+
+    zona.atualizar_ocupacao([caixa_bottom(1, 900, 200)], zonas, estado,
+                            agora=18.0, track_states=tracks, dwell_concluidos=concluidos)
+    assert concluidos == [('hall', 8.0)]
+
+    tracks = {2: {'dwell_inicio': {'hall': 20.0}}}
+    assert zona.fechar_dwells_ativos(tracks, 80.0) == [('hall', 60.0)]
+    assert tracks[2]['dwell_inicio'] == {'hall': 80.0}

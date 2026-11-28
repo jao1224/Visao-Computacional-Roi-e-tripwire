@@ -168,7 +168,8 @@ def calcular_intersecao_area_roi(caixas, roi_pontos, frame_shape, modo='base'):
     return pct_ocupada, area_ocupada_px, area_roi_px, intersecao
 
 
-def atualizar_ocupacao(tracks, zonas, estado, agora=None, track_states=None, frame_shape=(480, 640)):
+def atualizar_ocupacao(tracks, zonas, estado, agora=None, track_states=None,
+                       frame_shape=(480, 640), dwell_concluidos=None):
     """Reconta ocupação por frame com clamp, resets e cálculo de Interseção de Área (Área(Objeto) ∩ Área(ROI))."""
     if agora is None:
         agora = time.time()
@@ -201,8 +202,9 @@ def atualizar_ocupacao(tracks, zonas, estado, agora=None, track_states=None, fra
         est_z = estado.setdefault(zid, {'ocupacao': 0, 'entradas': 0, 'saidas': 0, 'ultima_ocupacao_ts': None, 'pct_area': 0.0})
         roi = np.array(pontos_roi, dtype=np.int32)
         bruta = 0
+        dentro_ids = set()
         rx, ry, rw, rh = cv2.boundingRect(roi)
-        for _tid, xyxy, _conf in tracks:
+        for tid, xyxy, _conf in tracks:
             p = _bottom_center(xyxy)
             centro = ((xyxy[0] + xyxy[2]) / 2.0, (xyxy[1] + xyxy[3]) / 2.0)
             
@@ -210,6 +212,7 @@ def atualizar_ocupacao(tracks, zonas, estado, agora=None, track_states=None, fra
             if (cv2.pointPolygonTest(roi, p, False) >= 0 or
                 cv2.pointPolygonTest(roi, centro, False) >= 0):
                 bruta += 1
+                dentro_ids.add(tid)
             else:
                 # Caso a pessoa seja cortada pela borda inferior da câmera
                 x1_t, y1_t, x2_t, y2_t = int(xyxy[0]), int(xyxy[1]), int(xyxy[2]), int(xyxy[3])
@@ -217,6 +220,17 @@ def atualizar_ocupacao(tracks, zonas, estado, agora=None, track_states=None, fra
                     if cv2.pointPolygonTest(roi, (float(x1_t), float(y1_t)), False) >= 0 or \
                        cv2.pointPolygonTest(roi, (float(x2_t), float(y1_t)), False) >= 0:
                         bruta += 1
+                        dentro_ids.add(tid)
+
+        # Permanência efêmera: só a duração agregada sai daqui; track some no mesmo frame.
+        if dwell_concluidos is not None and track_states is not None:
+            presentes = {tid for tid, _xyxy, _conf in tracks}
+            for tid, st in track_states.items():
+                inicios = st.setdefault('dwell_inicio', {})
+                if tid in dentro_ids:
+                    inicios.setdefault(zid, agora)
+                elif tid in presentes and zid in inicios:
+                    dwell_concluidos.append((zid, max(0.0, agora - inicios.pop(zid))))
 
         # Capacidade é metadado: limitar por um chute subcontaria salões cheios.
         est_z['ocupacao'] = bruta
@@ -251,3 +265,15 @@ def reconciliar_fonte(estado, track_states):
             est_z['saidas'] = 0
             est_z['ultima_ocupacao_ts'] = None
     track_states.clear()
+
+
+def fechar_dwells_ativos(track_states, agora):
+    """Fecha permanências em curso no limite da janela e reinicia a contagem sem duplicar tempo."""
+    concluidos = []
+    for st in track_states.values():
+        inicios = st.setdefault('dwell_inicio', {})
+        for zid, inicio in inicios.items():
+            concluidos.append((zid, max(0.0, agora - inicio)))
+        for zid in inicios:
+            inicios[zid] = agora
+    return concluidos
