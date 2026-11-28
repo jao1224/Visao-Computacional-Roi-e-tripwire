@@ -13,7 +13,7 @@ O sistema nasce do detector existente (`main.py`, YOLO CrowdHuman) e evolui em 9
 - [x] **Phase 1: Fatia vertical single-câmera (captura, detecção, rastreio efêmero)** - Webcam/vídeo-amostra → YOLO corpo → ByteTrack em RAM com overlay, sem nada em disco (completed 2026-10-08)
 - [x] **Phase 2: Contagem por zona e ocupação em tempo real** - Ocupação instantânea por zona ROI via interseção de área, com clamp/reset/reconciliação (overlay) (completed 2026-10-12)
 - [x] **Phase 3: Persistência PostgreSQL (fila + escrita em lote)** - Schema só com configuração e métricas agregadas; I/O de banco fora do loop de vídeo
-- [ ] **Phase 4: API FastAPI de métricas e conformidade Marco Civil** - Endpoints somente-leitura, TTL de retenção e logs de acesso de 6 meses
+- [x] **Phase 4: API FastAPI de métricas e conformidade Marco Civil** - Endpoints somente-leitura, TTL de retenção e logs de acesso de 6 meses
 - [x] **Phase 5: Dashboard web de ocupação e séries** - Ocupação ao vivo (WebSocket), séries com filtro de período e ambiente reproduzível (docker-compose)
 - [ ] **Phase 6: Multi-câmera e ingestão RTSP** - Múltiplos streams simultâneos com reconexão, watchdog e reconexão sem corromper contagens
 - [ ] **Phase 7: Analytics de permanência e heatmap agregado** - Dwell por zona (ROI) e heatmap de densidade agregado exibidos no dashboard
@@ -101,14 +101,14 @@ Plans:
   3. Cada acesso à API gera log com IP/data/hora/ação (mínimo funcional) e logs são retidos exatamente 6 meses, sob sigilo
   4. Nenhum endpoint da API expõe dado por-pessoa (auditando rotas e respostas)
 
-**Plans**: 3 planned
+**Plans**: 3 completed
 
 **Wave 1**
-- [ ] 04-01-PLAN.md — Fundação: dependências, tabela logs_acesso_api, app FastAPI + middleware de acesso
+- [x] 04-01-PLAN.md — Fundação: dependências, tabela logs_acesso_api, app FastAPI + middleware de acesso
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 04-02-PLAN.md — 5 endpoints somente-leitura de métricas + schemas Pydantic + auditoria negativa
-- [ ] 04-03-PLAN.md — config/ttl.yaml + scripts/purge_ttl.py (90d métricas, 180d logs) + testes
+- [x] 04-02-PLAN.md — 5 endpoints somente-leitura de métricas + schemas Pydantic + auditoria negativa
+- [x] 04-03-PLAN.md — config/ttl.yaml + scripts/purge_ttl.py (90d métricas, 180d logs) + testes
 
 ### Phase 5: Dashboard web de ocupação e séries
 

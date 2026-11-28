@@ -32,14 +32,14 @@
 ### Dados/API (API)
 
 - [x] **API-01**: PostgreSQL armazena **apenas** configuração (câmeras, zonas) e métricas agregadas (`metricas_fluxo_zona`, agregados de dwell, buckets de heatmap) — sem `session_traces`/`sessoes`/traces por pessoa
-- [ ] **API-02**: FastAPI expõe métricas somente-leitura (contagem, ocupação, séries temporais, histogramas, heatmap agregado) para o dashboard
-- [ ] **API-03**: TTL de retenção documentado e aplicado por tipo de métrica (LGPD art. 16)
-- [ ] **API-04**: Logs de acesso à API/dashboard retidos exatamente 6 meses, sob sigilo, mínimo funcional (IP/data/hora/ação; Marco Civil art. 15) — se expostos à internet
+- [x] **API-02**: FastAPI expõe métricas somente-leitura (contagem, ocupação, séries temporais, histogramas, heatmap agregado) para o dashboard
+- [x] **API-03**: TTL de retenção documentado e aplicado por tipo de métrica (LGPD art. 16)
+- [x] **API-04**: Logs de acesso à API/dashboard retidos exatamente 6 meses, sob sigilo, mínimo funcional (IP/data/hora/ação; Marco Civil art. 15) — se expostos à internet
 
 ### Dashboard (DSH)
 
-- [ ] **DSH-01**: Ocupação instantânea por zona em tempo real (WebSocket)
-- [ ] **DSH-02**: Séries temporais de contagem/ocupação com filtro de período
+- [x] **DSH-01**: Ocupação instantânea por zona em tempo real (WebSocket)
+- [x] **DSH-02**: Séries temporais de contagem/ocupação com filtro de período
 - [ ] **DSH-03**: Exibição do heatmap de densidade agregado e do histograma de permanências
 
 ### Privacidade (PRV)
@@ -59,7 +59,7 @@
 ### Operação (OPS)
 
 - [ ] **OPS-01**: Falha/reconexão de câmera não corrompe contagens (sessões fechadas, ocupação reconciliada, tracker resetado)
-- [ ] **OPS-02**: Ambiente reproduzível (docker-compose: PostgreSQL + API + dashboard)
+- [x] **OPS-02**: Ambiente reproduzível (docker-compose: PostgreSQL + API + dashboard)
 - [ ] **OPS-03**: Plano de resposta a incidente de segurança com comunicação à ANPD/titulares (LGPD art. 48)
 
 ---
@@ -96,12 +96,12 @@
 | CNT-04 | Phase 2: Contagem por zona e ocupação | Complete |
 | API-01 | Phase 3: Persistência PostgreSQL | Complete |
 | QUA-01 | Phase 3: Persistência PostgreSQL | Complete |
-| API-02 | Phase 4: API FastAPI + Marco Civil | Pending |
-| API-03 | Phase 4: API FastAPI + Marco Civil | Pending |
-| API-04 | Phase 4: API FastAPI + Marco Civil | Pending |
-| DSH-01 | Phase 5: Dashboard web | Pending |
-| DSH-02 | Phase 5: Dashboard web | Pending |
-| OPS-02 | Phase 5: Dashboard web | Pending |
+| API-02 | Phase 4: API FastAPI + Marco Civil | Complete |
+| API-03 | Phase 4: API FastAPI + Marco Civil | Complete |
+| API-04 | Phase 4: API FastAPI + Marco Civil | Complete |
+| DSH-01 | Phase 5: Dashboard web | Complete |
+| DSH-02 | Phase 5: Dashboard web | Complete |
+| OPS-02 | Phase 5: Dashboard web | Complete |
 | ING-02 | Phase 6: Multi-câmera e RTSP | Pending |
 | OPS-01 | Phase 6: Multi-câmera e RTSP | Pending |
 | DWL-01 | Phase 7: Dwell e heatmap agregado | Pending |

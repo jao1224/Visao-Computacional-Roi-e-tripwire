@@ -4,20 +4,20 @@ milestone: v1.0
 current_phase: 05
 current_phase_name: Dashboard web de ocupação e séries
 status: Phase 05 complete, ready for Phase 06
-last_updated: "2026-11-28T00:26:39Z"
+last_updated: "2026-11-28T00:42:00Z"
 last_activity: 2026-11-27
 state_head: 84ce1360c1f1811906b07b7245cfe2aa5e900267
 progress:
   total_phases: 9
-  completed_phases: 4
-  total_plans: 13
-  completed_plans: 13
+  completed_phases: 5
+  total_plans: 16
+  completed_plans: 16
 milestone_name: milestone
 stopped_at: Phase 5 complete
 last_activity_desc: "Reconciliação documental completa com o planejamento vigente (16 commits): plano mestre, docs 01-09, parecer LGPD/MCI, roadmap, requisitos, mapa do codebase e README realinhados ao escopo ROI-only (ocupação por área, tripwire desativado). Relatório de conformidade v1.1 publicado (26 pág., nova seção 5.7 sobre não-identificação). Implementação: config/data.yaml sem caminho absoluto de máquina e scripts de treino/validação com resolução correta do descritor. Fase 3 concluída: schema restrito a agregados, fila em memória, batch writer idempotente fora do hot-loop, integração no pipeline e validação contra PostgreSQL 16"
 ---
 
-Total Phases: 3
+Total Phases: 9
 
 # Project State
 
@@ -35,13 +35,13 @@ Plan: 3 of 3 completed
 Status: Phase 05 complete, ready for Phase 06
 Last activity: 2026-11-27
 
-Progress: [████░░░░░░] 44%
+Progress: [█████░░░░░] 56%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 8
+- Total plans completed: 16
 - Average duration: —
 - Total execution time: 1 hour
 

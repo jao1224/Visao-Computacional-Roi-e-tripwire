@@ -21,7 +21,7 @@
     {
       "number": "4",
       "name": "API FastAPI de métricas e conformidade Marco Civil",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "5",
@@ -54,5 +54,5 @@
     "label": "Show progress",
     "reason": "Unsure of state — showing progress"
   },
-  "updated_at": "2026-11-28T00:26:39Z"
+  "updated_at": "2026-11-28T00:42:00Z"
 }
