@@ -69,9 +69,9 @@ O desenho deste projeto busca adequação à **LGPD (Lei nº 13.709/2018)** e ao
 | **DSH (Dashboard)** | Ocupação ao vivo, séries temporais, dwell e heatmap agregados. | 0/3 pendentes |
 | **PRV (Privacidade)** | Auditoria automatizada, RIPD/LIA/ROPA, aviso de monitoramento, encarregado (DPO), sem dado por-pessoa. | 0/5 pendentes |
 | **QUA (Qualidade)** | Latência ≤ 5ms/frame, escrita fora do loop, testes críticos, acurácia vs marcação manual. | 0/3 pendentes |
-| **OPS (Operação)** | Multi-câmera/RTSP, reconexão/watchdog, ambiente reproduzível, plano de resposta a incidente. | 0/3 pendentes |
+| **OPS (Operação)** | Multi-câmera/RTSP, reconexão/watchdog, ambiente reproduzível, admin web de câmeras/zonas, plano de resposta a incidente. | 1/4 pendentes |
 
-**Cobertura v1:** 27/27 requisitos mapeados no roadmap, sem órfãos.
+**Cobertura v1:** 28/28 requisitos mapeados no roadmap, sem órfãos.
 
 ### 2.1 Mapeamento dos requisitos citados (ING e CNT)
 
@@ -141,6 +141,7 @@ Todos os IDs abaixo aparecem nos cabeçalhos `*Requisitos:*` das Fases 3–9. Fo
 | **OPS-01** | Suportar **múltiplas câmeras RTSP** com workers isolados, **reconexão exponencial** e **watchdog** de staleness. | **Concluído** | Fase 6 |
 | **OPS-02** | Disponibilizar **ambiente reproduzível** via `docker-compose.yml` (PostgreSQL + API + Dashboard). | **Concluído** | Fase 5 |
 | **OPS-03** | Elaborar e aprovar **plano de resposta a incidentes** como parte do gate da Fase 9. | **Pendente** | Fase 9 |
+| **OPS-04** | Gerenciar câmeras e zonas pelo navegador (mural, demarcação de ROI, edição e CRUD), com YAML como fonte de verdade. | **Pendente** | Fase 6.5 |
 
 #### Privacidade & Governança (PRV)
 

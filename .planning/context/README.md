@@ -7,7 +7,7 @@
 
 > **⚠ AVISO DE ESCOPO — LEIA ANTES DE QUALQUER COISA (vigente desde 2026-10-08, revisto em 2026-10-21)**
 > O escopo vigente deste projeto foi **redefinido pelo usuário** e **auditado contra a LGPD e o Marco Civil**. Fonte da verdade do escopo atual:
-> - **[`../REQUIREMENTS.md`](../REQUIREMENTS.md)** — 27 requisitos canônicos (§Out of Scope com as exclusões definitivas)
+> - **[`../REQUIREMENTS.md`](../REQUIREMENTS.md)** — 28 requisitos canônicos (§Out of Scope com as exclusões definitivas)
 > - **[`../ROADMAP.md`](../ROADMAP.md)** — as 9 fases canônicas
 >
 > **Proibido para sempre (não é "para depois"):** face/reconhecimento facial, biometria, demografia, controle de acesso (catracas), **MTMCT/Re-ID/associação entre câmeras (inclusive por silhueta)**, `sessoes`/`session_traces`, track_id persistido, embeddings, rota/jornada, heatmap por indivíduo, gravação de vídeo de clientes.

@@ -29,7 +29,7 @@ Câmeras de segurança do hotel viram sensores de negócio: **contagem de pessoa
 
 ## 2. Resumo de Requisitos e Status Atual (v1)
 
-* **Status atual:** 6/27 requisitos concluídos (ING-01, ING-03, CNT-01, CNT-02, CNT-03, CNT-04).
+* **Status atual:** 16/28 requisitos concluídos (Fases 1–6; detalhe em `.planning/REQUIREMENTS.md`).
 * **Escopo vigente:** Contagem **ROI-only** (ocupação por área via interseção $\text{Área}(\text{Objeto}) \cap \text{Área}(\text{ROI})$). O tripwire bidirecional foi desativado por decisão do projeto (código mantido comentado, não removido).
 
 ### Categorias de Requisitos:

@@ -152,7 +152,7 @@ Plans:
 
 **Goal**: Operador gerencia câmeras e zonas pelo navegador — mural de snapshots de todas as câmeras, demarcação de zonas por clique sobre o frame, edição de polígonos e CRUD de câmeras — substituindo o fluxo desktop (demarcar_zona.py) por UI web
 **Depends on**: Phase 6
-**Requirements**: OPS-03
+**Requirements**: OPS-04
 **Success Criteria** (what must be TRUE):
   1. Operador vê o mural /admin/cameras com um card por câmera mostrando snapshot JPEG atualizado a cada 2 s, nome, localização e status (online/offline)
   2. Operador clica numa câmera, abre o frame ampliado e demarca zona desenhando polígono com cliques — zona salva no banco e no YAML, imediatamente contada pelo pipeline
@@ -219,7 +219,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 08 | ⏳ Pending | — |
 | 09 | ⏳ Pending | — |
 
-**Posição atual (2026-11-28):** 6/9 fases concluídas (67%) · 16/27 requisitos concluídos · 115 testes verdes com PostgreSQL (`DB_TESTE=1 ... pytest tests/ -q`) · próxima fase: **Phase 6.5 — Interface de administração de câmeras e zonas**.
+**Posição atual (2026-11-28):** 6/9 fases concluídas (67%) · 16/28 requisitos concluídos · 115 testes verdes com PostgreSQL (`DB_TESTE=1 ... pytest tests/ -q`) · próxima fase: **Phase 6.5 — Interface de administração de câmeras e zonas**.
 
 ---
 

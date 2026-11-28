@@ -14,7 +14,7 @@
 | Pergunta | Fonte canônica |
 | :--- | :--- |
 | O que o sistema é e para quem | [`../PROJECT.md`](../PROJECT.md) |
-| Quais são os 27 requisitos | [`../REQUIREMENTS.md`](../REQUIREMENTS.md) |
+| Quais são os 28 requisitos | [`../REQUIREMENTS.md`](../REQUIREMENTS.md) |
 | Quais são as 9 fases | [`../ROADMAP.md`](../ROADMAP.md) |
 | Onde a execução está | [`../STATE.md`](../STATE.md) · [`../phases/`](../phases/) |
 | O que já foi construído (código real) | [`../codebase/`](../codebase/) |

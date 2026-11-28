@@ -1,11 +1,11 @@
 # REQUIREMENTS — Visão Computacional para Hotelaria (Analytics de Fluxo)
 
 **Milestone:** v1 (primeiro release)
-**Data:** 2026-10-08 — aprovado pelo usuário · **Atualizado: 2026-10-21**
+**Data:** 2026-10-08 — aprovado pelo usuário · **Atualizado: 2026-11-28**
 **Base:** PROJECT.md + pesquisa (`.planning/research/`) + verificação legal (`COMPLIANCE-LGPD-MARCO-CIVIL.md`, 11 condições vinculantes)
 **Regra de ouro:** saída exclusivamente agregada; qualquer dado por-pessoa é proibido (LGPD art. 12 §2º).
 
-**Status atual (2026-10-21):** **6/27 requisitos concluídos** (ING-01, ING-03, CNT-01, CNT-02, CNT-03, CNT-04) · Fases 1 e 2 concluídas · 33 testes verdes. O escopo vigente da contagem é **ROI-only** (ocupação por área) — o tripwire bidirecional foi desativado por decisão do usuário (código comentado, não removido).
+**Status atual (2026-11-28):** **16/28 requisitos concluídos** · Fases 1–6 concluídas · 115 testes verdes com PostgreSQL. O escopo vigente da contagem é **ROI-only** (ocupação por área) — o tripwire bidirecional foi desativado por decisão do usuário (código comentado, não removido).
 
 ---
 
@@ -61,6 +61,7 @@
 - [x] **OPS-01**: Falha/reconexão de câmera não corrompe contagens (sessões fechadas, ocupação reconciliada, tracker resetado)
 - [x] **OPS-02**: Ambiente reproduzível (docker-compose: PostgreSQL + API + dashboard)
 - [ ] **OPS-03**: Plano de resposta a incidente de segurança com comunicação à ANPD/titulares (LGPD art. 48)
+- [ ] **OPS-04**: Operador gerencia câmeras e zonas pelo navegador — mural de snapshots em RAM, demarcação de ROI por clique, edição de polígonos/capacidade e CRUD de câmeras, com a configuração gravada no YAML e espelhada no banco
 
 ---
 
@@ -104,6 +105,7 @@
 | OPS-02 | Phase 5: Dashboard web | Complete |
 | ING-02 | Phase 6: Multi-câmera e RTSP | Complete |
 | OPS-01 | Phase 6: Multi-câmera e RTSP | Complete |
+| OPS-04 | Phase 6.5: Admin web de câmeras e zonas | Pending |
 | DWL-01 | Phase 7: Dwell e heatmap agregado | Pending |
 | DWL-02 | Phase 7: Dwell e heatmap agregado | Pending |
 | DSH-03 | Phase 7: Dwell e heatmap agregado | Pending |
@@ -116,6 +118,6 @@
 | PRV-05 | Phase 9: Conformidade LGPD | Pending |
 | OPS-03 | Phase 9: Conformidade LGPD | Pending |
 
-**Coverage:** 27/27 requisitos v1 mapeados — nenhum órfão, nenhuma duplicação ✓
+**Coverage:** 28/28 requisitos v1 mapeados — nenhum órfão, nenhuma duplicação ✓
 
 _(Criado pelo roadmap em 2026-10-08 — ver `.planning/ROADMAP.md`)_
