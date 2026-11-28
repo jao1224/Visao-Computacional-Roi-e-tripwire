@@ -1,6 +1,7 @@
 # api/schemas.py — modelos de resposta (zero campos por-pessoa)
 from pydantic import BaseModel
 from datetime import datetime
+from typing import Optional
 
 
 class OcupacaoAtual(BaseModel):
@@ -24,6 +25,25 @@ class PontoSerie(BaseModel):
 class ItemHistograma(BaseModel):
     faixa: str
     contagem: int
+
+
+class HeatmapAgregado(BaseModel):
+    camera_id: int
+    grade_x: int
+    grade_y: int
+    contador: int
+    janela_inicio: datetime
+    janela_fim: datetime
+
+
+class DwellAgregado(BaseModel):
+    zona_id: int
+    n_permanencias: int
+    soma_segundos: int
+    min_segundos: Optional[int]
+    max_segundos: Optional[int]
+    janela_inicio: datetime
+    janela_fim: datetime
 
 
 class Camera(BaseModel):

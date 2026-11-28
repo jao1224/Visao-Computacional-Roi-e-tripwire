@@ -65,6 +65,61 @@ def test_series_inclui_pico_por_periodo():
     _sem_campos_vetados(dados)
 
 
+def test_heatmap_e_dwell_retornam_json_valido():
+    cliente = _client()
+    for rota in ("/metricas/heatmap", "/metricas/dwell"):
+        resp = cliente.get(rota)
+        assert resp.status_code == 200
+        dados = resp.json()
+        assert isinstance(dados, list)
+        _sem_campos_vetados(dados)
+
+
+def test_heatmap_e_dwell_leem_agregados_e_respeitam_periodo():
+    import psycopg2
+
+    from db.config import get_dsn
+
+    inicio = "2099-01-01T00:00:00Z"
+    conn = psycopg2.connect(get_dsn())
+    with conn.cursor() as cur:
+        cur.execute("SELECT id FROM cameras ORDER BY id LIMIT 1")
+        camera_id = cur.fetchone()[0]
+        cur.execute("SELECT id FROM zonas ORDER BY id LIMIT 1")
+        zona_id = cur.fetchone()[0]
+        cur.execute(
+            "INSERT INTO heatmap_densidade_camada "
+            "(camera_id, janela_inicio, janela_fim, grade_x, grade_y, contador) "
+            "VALUES (%s, %s, '2099-01-01T00:01:00Z', 1, 2, 7)",
+            (camera_id, inicio),
+        )
+        cur.execute(
+            "INSERT INTO dwell_agregado_zona "
+            "(zona_id, janela_inicio, janela_fim, n_permanencias, soma_segundos) "
+            "VALUES (%s, %s, '2099-01-01T00:01:00Z', 3, 120)",
+            (zona_id, inicio),
+        )
+    conn.commit()
+    conn.close()
+
+    cliente = _client()
+    try:
+        heat = cliente.get(f"/metricas/heatmap?inicio={inicio}").json()
+        dwell = cliente.get(f"/metricas/dwell?inicio={inicio}").json()
+        assert any(p["grade_x"] == 1 and p["contador"] == 7 for p in heat)
+        assert any(p["n_permanencias"] == 3 and p["soma_segundos"] == 120 for p in dwell)
+        assert cliente.get("/metricas/heatmap?inicio=2100-01-01T00:00:00Z").json() == []
+        _sem_campos_vetados(heat)
+        _sem_campos_vetados(dwell)
+    finally:
+        conn = psycopg2.connect(get_dsn())
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM heatmap_densidade_camada WHERE janela_inicio >= %s", (inicio,))
+            cur.execute("DELETE FROM dwell_agregado_zona WHERE janela_inicio >= %s", (inicio,))
+        conn.commit()
+        conn.close()
+
+
 def test_histograma_respeita_periodo_e_mostra_faixas_vazias():
     cliente = _client()
     resp = cliente.get("/metricas/histograma?zona_id=1")
@@ -105,7 +160,10 @@ def test_zonas_retorna_json_valido():
 def test_auditoria_campos_vetados_em_todas_rotas():
     """Varrer todas as respostas e garantir ausência de campos por-pessoa."""
     client = _client()
-    rotas = ["/health", "/metricas/ocupacao", "/config/cameras", "/config/zonas"]
+    rotas = [
+        "/health", "/metricas/ocupacao", "/metricas/series?zona_id=1", "/metricas/histograma?zona_id=1",
+        "/metricas/heatmap", "/metricas/dwell", "/config/cameras", "/config/zonas",
+    ]
     for rota in rotas:
         resp = client.get(rota)
         assert resp.status_code == 200, f"rota {rota} falhou"

@@ -5,7 +5,9 @@ from datetime import datetime
 from fastapi import APIRouter, Query
 
 from api.db import conexao
-from api.schemas import OcupacaoAtual, PontoSerie, ItemHistograma
+from api.schemas import (
+    OcupacaoAtual, PontoSerie, ItemHistograma, HeatmapAgregado, DwellAgregado,
+)
 
 router = APIRouter(prefix="/metricas", tags=["metricas"])
 
@@ -115,3 +117,57 @@ def histograma_ocupacao(
     # Faixas vazias também aparecem: "0-25%" é o rótulo, não 0,25% de ocupação.
     return [ItemHistograma(faixa=f, contagem=contagens.get(f, 0))
             for f in ("0-25%", "25-50%", "50-75%", "75-100%")]
+
+
+@router.get("/heatmap", response_model=list[HeatmapAgregado])
+def heatmap_agregado(
+    camera_id: Optional[int] = None,
+    inicio: Optional[datetime] = None,
+    fim: Optional[datetime] = None,
+):
+    """Células agregadas por câmera/janela — nunca posição por pessoa."""
+    with conexao() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT camera_id, grade_x, grade_y, contador, janela_inicio, janela_fim
+                FROM heatmap_densidade_camada
+                WHERE (%s::int IS NULL OR camera_id = %s)
+                  AND (%s::timestamptz IS NULL OR janela_inicio >= %s)
+                  AND (%s::timestamptz IS NULL OR janela_fim <= %s)
+                ORDER BY janela_inicio, camera_id, grade_x, grade_y
+                LIMIT 1000
+                """,
+                (camera_id, camera_id, inicio, inicio, fim, fim),
+            )
+            rows = cur.fetchall()
+    return [HeatmapAgregado(camera_id=r[0], grade_x=r[1], grade_y=r[2], contador=r[3],
+                            janela_inicio=r[4], janela_fim=r[5]) for r in rows]
+
+
+@router.get("/dwell", response_model=list[DwellAgregado])
+def dwell_agregado(
+    zona_id: Optional[int] = None,
+    inicio: Optional[datetime] = None,
+    fim: Optional[datetime] = None,
+):
+    """Permanência agregada por zona/janela — sem trilha individual."""
+    with conexao() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT zona_id, n_permanencias, soma_segundos, min_segundos, max_segundos,
+                       janela_inicio, janela_fim
+                FROM dwell_agregado_zona
+                WHERE (%s::int IS NULL OR zona_id = %s)
+                  AND (%s::timestamptz IS NULL OR janela_inicio >= %s)
+                  AND (%s::timestamptz IS NULL OR janela_fim <= %s)
+                ORDER BY janela_inicio, zona_id
+                LIMIT 1000
+                """,
+                (zona_id, zona_id, inicio, inicio, fim, fim),
+            )
+            rows = cur.fetchall()
+    return [DwellAgregado(zona_id=r[0], n_permanencias=r[1], soma_segundos=r[2],
+                          min_segundos=r[3], max_segundos=r[4],
+                          janela_inicio=r[5], janela_fim=r[6]) for r in rows]
