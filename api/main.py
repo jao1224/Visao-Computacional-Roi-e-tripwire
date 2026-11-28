@@ -9,6 +9,16 @@ from api.routers import metricas, configuracao, ws as ws_router
 
 app = FastAPI(title="Analytics de Fluxo — API de Métricas", version="0.1.0")
 app.add_middleware(LogAcessoMiddleware)
+
+
+@app.middleware("http")
+async def dashboard_sem_cache(request, call_next):
+    resposta = await call_next(request)
+    if request.url.path.startswith("/dashboard"):
+        resposta.headers["Cache-Control"] = "no-store"
+    return resposta
+
+
 app.include_router(metricas.router)
 app.include_router(configuracao.router)
 app.include_router(ws_router.router)

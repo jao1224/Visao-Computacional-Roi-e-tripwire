@@ -86,7 +86,10 @@ async function atualizarSeries() {
       plugins: {
         legend: {
           display: true, onClick: () => false,
-          labels: { color: '#8b95a9', boxWidth: 14, font: { size: 11 } },
+          labels: {
+            color: '#8b95a9', boxWidth: 14, font: { size: 11 },
+            filter: item => item.datasetIndex === 0 || extrasVisiveis,
+          },
         },
       },
       scales: {
