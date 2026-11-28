@@ -117,7 +117,7 @@ def main():
             if isinstance(est_z, dict):
                 janela.adicionar(z['id'], est_z.get('ocupacao', 0), est_z.get('pct_area', 0.0))
         if janela.deve_fechar(agora_loop):
-            janela.adicionar_dwell(zona.fechar_dwells_ativos(track_states, agora_loop))
+            janela.adicionar_dwell(zona.fechar_dwells_ativos(track_states, agora_loop, frame_idx))
             for evento in janela.fechar_janela():
                 fila.put(evento)
 
@@ -144,7 +144,7 @@ def main():
     cv2.destroyAllWindows()
 
     # Fecha a última janela e deixa o writer drenar a fila.
-    janela.adicionar_dwell(zona.fechar_dwells_ativos(track_states, time.time()))
+    janela.adicionar_dwell(zona.fechar_dwells_ativos(track_states, time.time(), frame_idx))
     for evento in janela.fechar_janela():
         fila.put(evento)
     writer.parar()

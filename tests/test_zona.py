@@ -303,3 +303,6 @@ def test_dwell_efemero_fecha_ao_sair_e_ao_limite_da_janela():
     tracks = {2: {'dwell_inicio': {'hall': 20.0}}}
     assert zona.fechar_dwells_ativos(tracks, 80.0) == [('hall', 60.0)]
     assert tracks[2]['dwell_inicio'] == {'hall': 80.0}
+
+    sumidos = {3: {'ultimo_frame_visto': 0, 'dwell_inicio': {'hall': 20.0}}}
+    assert zona.fechar_dwells_ativos(sumidos, 80.0, frame_idx=10) == []

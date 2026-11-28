@@ -267,10 +267,13 @@ def reconciliar_fonte(estado, track_states):
     track_states.clear()
 
 
-def fechar_dwells_ativos(track_states, agora):
+def fechar_dwells_ativos(track_states, agora, frame_idx=None):
     """Fecha permanências em curso no limite da janela e reinicia a contagem sem duplicar tempo."""
     concluidos = []
     for st in track_states.values():
+        # Track some do quadro não pode render dwell até ser podado.
+        if frame_idx is not None and frame_idx - st.get('ultimo_frame_visto', frame_idx) > 2:
+            continue
         inicios = st.setdefault('dwell_inicio', {})
         for zid, inicio in inicios.items():
             concluidos.append((zid, max(0.0, agora - inicio)))
