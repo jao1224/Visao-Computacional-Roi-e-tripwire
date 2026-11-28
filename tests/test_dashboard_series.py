@@ -116,12 +116,11 @@ def test_extras_ocultos_por_padrao_com_botao():
     html = INDEX.read_text(encoding="utf-8")
     assert "let extrasVisiveis = false;" in codigo
     assert "function alternarExtras()" in codigo
-    assert codigo.count("chartSerie.setDatasetVisibility(1, extrasVisiveis)") == 2
-    assert codigo.count("chartSerie.setDatasetVisibility(2, extrasVisiveis)") == 2
+    assert "if (extrasVisiveis) {" in codigo
+    assert "datasets.push({" in codigo
+    assert "setDatasetVisibility" not in codigo
     assert 'id="toggle-extras"' in html
     assert 'onclick="alternarExtras()"' in html
     assert "Mostrar pico e área" in html
-    # Escondidas também na legenda, senão parecem ativas; cache não pode servir JS antigo.
-    assert "filter: item => item.datasetIndex === 0 || extrasVisiveis" in codigo
     assert "/dashboard/app.js?v=" in html
     assert "no-store" in (RAIZ / "api" / "main.py").read_text(encoding="utf-8")

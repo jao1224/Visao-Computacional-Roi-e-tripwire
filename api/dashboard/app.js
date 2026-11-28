@@ -32,13 +32,9 @@ function paramsPeriodo(zona) {
 
 function alternarExtras() {
   extrasVisiveis = !extrasVisiveis;
-  if (chartSerie) {
-    chartSerie.setDatasetVisibility(1, extrasVisiveis);
-    chartSerie.setDatasetVisibility(2, extrasVisiveis);
-    chartSerie.update();
-  }
   document.getElementById('toggle-extras').textContent =
     extrasVisiveis ? 'Ocultar pico e área' : 'Mostrar pico e área';
+  atualizarSeries();
 }
 
 async function atualizarSeries() {
@@ -50,46 +46,45 @@ async function atualizarSeries() {
   const resp = await fetch(`/metricas/series?${params}`);
   const dados = await resp.json();
 
+  // Desligadas: as séries extras nem existem no gráfico, não dependem do meta do Chart.js.
+  const datasets = [{
+    label: 'Média (pessoas)',
+    data: dados.map(d => d.ocupacao_media),
+    borderColor: '#4cc2ff',
+    backgroundColor: 'rgba(76,194,255,.12)',
+    tension: 0.35, fill: true, pointRadius: 2, pointHoverRadius: 5,
+  }];
+  if (extrasVisiveis) {
+    datasets.push({
+      label: 'Pico (pessoas)',
+      data: dados.map(d => d.ocupacao_maxima),
+      borderColor: '#ffb454',
+      borderDash: [5, 4],
+      tension: 0.35, fill: false, pointRadius: 2, pointHoverRadius: 5,
+    }, {
+      label: 'Área ocupada (%)',
+      data: dados.map(d => d.pct_area_media),
+      yAxisID: 'yArea',
+      borderColor: '#3ddc97',
+      borderDash: [2, 3],
+      tension: 0.35, fill: false, pointRadius: 2, pointHoverRadius: 5,
+    });
+  }
+
   const ctx = document.getElementById('chart-series').getContext('2d');
   if (chartSerie) chartSerie.destroy();
   chartSerie = new Chart(ctx, {
     type: 'line',
     data: {
       labels: dados.map(d => new Date(d.periodo).toLocaleString('pt-BR')),
-      datasets: [
-        {
-          label: 'Média (pessoas)',
-          data: dados.map(d => d.ocupacao_media),
-          borderColor: '#4cc2ff',
-          backgroundColor: 'rgba(76,194,255,.12)',
-          tension: 0.35, fill: true, pointRadius: 2, pointHoverRadius: 5,
-        },
-        {
-          label: 'Pico (pessoas)',
-          data: dados.map(d => d.ocupacao_maxima),
-          borderColor: '#ffb454',
-          borderDash: [5, 4],
-          tension: 0.35, fill: false, pointRadius: 2, pointHoverRadius: 5,
-        },
-        {
-          label: 'Área ocupada (%)',
-          data: dados.map(d => d.pct_area_media),
-          yAxisID: 'yArea',
-          borderColor: '#3ddc97',
-          borderDash: [2, 3],
-          tension: 0.35, fill: false, pointRadius: 2, pointHoverRadius: 5,
-        },
-      ]
+      datasets,
     },
     options: {
       responsive: true,
       plugins: {
         legend: {
           display: true, onClick: () => false,
-          labels: {
-            color: '#8b95a9', boxWidth: 14, font: { size: 11 },
-            filter: item => item.datasetIndex === 0 || extrasVisiveis,
-          },
+          labels: { color: '#8b95a9', boxWidth: 14, font: { size: 11 } },
         },
       },
       scales: {
@@ -103,9 +98,6 @@ async function atualizarSeries() {
       }
     }
   });
-  // Visibilidade vive no meta do Chart.js: reaplicar depois de recriar o gráfico.
-  chartSerie.setDatasetVisibility(1, extrasVisiveis);
-  chartSerie.setDatasetVisibility(2, extrasVisiveis);
 
   await atualizarHistograma(zona);
 }
