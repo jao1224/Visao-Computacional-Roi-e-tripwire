@@ -28,7 +28,7 @@
 1. O plano `04-02` e o critério 1 do ROADMAP exigiam 5 endpoints de métricas, mas o código tinha apenas 3. Foram adicionados `/metricas/heatmap` e `/metricas/dwell`, ambos sobre tabelas agregadas já presentes no schema da Fase 3, com filtros de câmera/zona e período, `response_model` Pydantic e testes de dados reais. Commit `4ef9db8`.
 2. As tabelas de heatmap e dwell ainda não eram alimentadas, então os endpoints só devolviam lista vazia. `persistencia/agregador.py` passou a contar detecções por célula e permanências efêmeras por zona; `persistencia/batch_writer.py` grava os dois agregados; `main.py` alimenta o agregador sem SQL no hot-loop. Commits `0fb9bf9`.
 
-**Validação ao vivo:** pipeline com vídeo-amostra e janela de 8 s gravou 39 células de heatmap e 3 janelas de dwell; `/metricas/heatmap` e `/metricas/dwell` devolveram os agregados com `camera_id`/`zona_id`, sem campo por-pessoa.
+**Validação ao vivo:** pipeline com vídeo-amostra e janela de 8 s gravou 39 células de heatmap e 3 janelas de dwell; `/metricas/heatmap` e `/metricas/dwell` devolveram os agregados com `camera_id`/`zona_id`, sem campo por-pessoa. Repetida após o ajuste de track sumido (`6a4873e`): 3 janelas novas de métricas, 39 células e 3 janelas de dwell. Varredura final: 10 rotas HTTP em 200 (inclusive `/docs` e `/openapi.json`), nenhum campo vetado em suas respostas, payload do `/ws` sem identificadores, 1 log por request, `purge(dry_run=True)` com os TTLs 90/90/90/180 lidos do YAML.
 
 ## Resultado dos testes
 
