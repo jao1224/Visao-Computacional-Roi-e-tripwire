@@ -1,19 +1,19 @@
 ---
 gsd_state_version: "1.0"
 milestone: v1.0
-current_phase: 03
-current_phase_name: Persistência PostgreSQL (fila + escrita em lote)
-status: Phase 03 complete, ready for Phase 04
-last_updated: "2026-10-27T21:47:14.542Z"
-last_activity: 2026-10-21
+current_phase: 05
+current_phase_name: Dashboard web de ocupação e séries
+status: Phase 05 complete, ready for Phase 06
+last_updated: "2026-11-28T00:26:39Z"
+last_activity: 2026-11-27
 state_head: 84ce1360c1f1811906b07b7245cfe2aa5e900267
 progress:
   total_phases: 9
-  completed_phases: 3
-  total_plans: 10
-  completed_plans: 10
+  completed_phases: 4
+  total_plans: 13
+  completed_plans: 13
 milestone_name: milestone
-stopped_at: Phase 3 complete
+stopped_at: Phase 5 complete
 last_activity_desc: "Reconciliação documental completa com o planejamento vigente (16 commits): plano mestre, docs 01-09, parecer LGPD/MCI, roadmap, requisitos, mapa do codebase e README realinhados ao escopo ROI-only (ocupação por área, tripwire desativado). Relatório de conformidade v1.1 publicado (26 pág., nova seção 5.7 sobre não-identificação). Implementação: config/data.yaml sem caminho absoluto de máquina e scripts de treino/validação com resolução correta do descritor. Fase 3 concluída: schema restrito a agregados, fila em memória, batch writer idempotente fora do hot-loop, integração no pipeline e validação contra PostgreSQL 16"
 ---
 
@@ -26,16 +26,16 @@ Total Phases: 3
 See: .planning/PROJECT.md (updated 2026-10-08)
 
 **Core value:** Contagem, fluxo e permanência por zona — confiáveis e em tempo real — com zero biometria (saída 100% agregada, LGPD por design).
-**Current focus:** Phase 03 — Persistência PostgreSQL (fila + escrita em lote)
+**Current focus:** Phase 05 — Dashboard web de ocupação e séries (concluída)
 
 ## Current Position
 
-Phase: 03 (Persistência PostgreSQL – fila + escrita em lote) — COMPLETE
-Plan: 2 of 2 completed
-Status: Phase 03 complete, ready for Phase 04
-Last activity: 2026-10-28
+Phase: 05 (Dashboard web de ocupação e séries) — COMPLETE
+Plan: 3 of 3 completed
+Status: Phase 05 complete, ready for Phase 06
+Last activity: 2026-11-27
 
-Progress: [███░░░░░░░] 33%
+Progress: [████░░░░░░] 44%
 
 ## Performance Metrics
 
@@ -85,4 +85,6 @@ Recent decisions affecting current work:
 - Reconciliação documental com o planejamento vigente (16 commits, 2026-10-21): plano mestre, docs 01–09, parecer LGPD/MCI, ROADMAP, REQUIREMENTS, PROJECT, mapa do codebase e README
 - Relatório de conformidade LGPD/MCI v1.1 publicado em `docs/relatorios/` (26 pág.)
 - Correção de implementação: `config/data.yaml` sem caminho absoluto de máquina; scripts de treino/validação com resolução correta do descritor de dataset
-- Suite de testes: 52 passando + 1 integração opcional (DB_TESTE=1), 100% verdes
+- Suite de testes: 99 passed com `DB_TESTE=1`; 78 passed / 21 skipped sem banco
+- Phase 05 concluída (2026-11-27): WebSocket ao vivo, séries com filtro de período, histograma e docker-compose — ver `05-VERIFICATION.md`
+- Correções pós-verificação: ocupação máxima por janela, gráficos ao vivo, filtro de período no histograma, escala do ROI pela resolução da fonte e séries de pico/área opcionais

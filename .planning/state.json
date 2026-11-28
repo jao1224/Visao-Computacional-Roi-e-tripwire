@@ -26,7 +26,7 @@
     {
       "number": "5",
       "name": "Dashboard web de ocupação e séries",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "6",
@@ -54,5 +54,5 @@
     "label": "Show progress",
     "reason": "Unsure of state — showing progress"
   },
-  "updated_at": "2026-10-27T21:47:14.553Z"
+  "updated_at": "2026-11-28T00:26:39Z"
 }

@@ -14,7 +14,7 @@ O sistema nasce do detector existente (`main.py`, YOLO CrowdHuman) e evolui em 9
 - [x] **Phase 2: Contagem por zona e ocupação em tempo real** - Ocupação instantânea por zona ROI via interseção de área, com clamp/reset/reconciliação (overlay) (completed 2026-10-12)
 - [x] **Phase 3: Persistência PostgreSQL (fila + escrita em lote)** - Schema só com configuração e métricas agregadas; I/O de banco fora do loop de vídeo
 - [ ] **Phase 4: API FastAPI de métricas e conformidade Marco Civil** - Endpoints somente-leitura, TTL de retenção e logs de acesso de 6 meses
-- [ ] **Phase 5: Dashboard web de ocupação e séries** - Ocupação ao vivo (WebSocket), séries com filtro de período e ambiente reproduzível (docker-compose)
+- [x] **Phase 5: Dashboard web de ocupação e séries** - Ocupação ao vivo (WebSocket), séries com filtro de período e ambiente reproduzível (docker-compose)
 - [ ] **Phase 6: Multi-câmera e ingestão RTSP** - Múltiplos streams simultâneos com reconexão, watchdog e reconexão sem corromper contagens
 - [ ] **Phase 7: Analytics de permanência e heatmap agregado** - Dwell por zona (ROI) e heatmap de densidade agregado exibidos no dashboard
 - [ ] **Phase 8: Validação de qualidade e testes automatizados** - Suíte de testes das regras críticas e acurácia contra marcação manual em pico
@@ -121,16 +121,16 @@ Plans:
   3. Novo ambiente sobe com um comando (docker-compose: PostgreSQL + API + dashboard) e o sistema funciona de ponta a ponta
   4. Dashboard indica frescor/health da métrica (o usuário nunca confere dado velho como se fosse ao vivo)
 
-**Plans**: 3 planned
+**Plans**: 3 completed
 
 **Wave 1**
-- [ ] 05-01-PLAN.md — WebSocket /ws (polla banco, empurra JSON) + dashboard HTML com cards ao vivo e indicador de frescor
+- [x] 05-01-PLAN.md — WebSocket /ws (polla banco, empurra JSON) + dashboard HTML com cards ao vivo e indicador de frescor
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 05-02-PLAN.md — Séries temporais com filtro de período + histograma (Chart.js via CDN)
+- [x] 05-02-PLAN.md — Séries temporais com filtro de período + histograma (Chart.js via CDN)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 05-03-PLAN.md — Dockerfile + docker-compose (PostgreSQL + API) + .env.example
+- [x] 05-03-PLAN.md — Dockerfile + docker-compose (PostgreSQL + API) + .env.example
 
 ### Phase 6: Multi-câmera e ingestão RTSP
 
