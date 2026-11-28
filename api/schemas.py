@@ -16,6 +16,7 @@ class OcupacaoAtual(BaseModel):
 class PontoSerie(BaseModel):
     periodo: datetime
     ocupacao_media: float
+    ocupacao_maxima: int
     pct_area_media: float
     total_registros: int
 

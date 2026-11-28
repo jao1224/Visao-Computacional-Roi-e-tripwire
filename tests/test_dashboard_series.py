@@ -98,3 +98,13 @@ def test_histograma_usa_o_mesmo_filtro_da_serie():
     codigo = APP_JS.read_text(encoding="utf-8")
     assert "function paramsPeriodo(zona)" in codigo
     assert "/metricas/histograma?${paramsPeriodo(zona)}" in codigo
+
+
+def test_serie_mostra_pico_e_area():
+    """Média esconde picos; área já vinha no JSON mas era ignorada pelo gráfico."""
+    codigo = APP_JS.read_text(encoding="utf-8")
+    assert "d.ocupacao_maxima" in codigo
+    assert "d.pct_area_media" in codigo
+    assert "yAxisID: 'yArea'" in codigo
+    assert "legend: { display: true" in codigo
+    assert "média, pico e área ocupada" in INDEX.read_text(encoding="utf-8")

@@ -60,7 +60,7 @@ def series_temporais(
             cur.execute(
                 """
                 SELECT date_trunc(%s, janela_inicio) AS periodo,
-                       AVG(ocupacao_media), AVG(pct_area_media), COUNT(*)
+                       AVG(ocupacao_media), MAX(ocupacao_maxima), AVG(pct_area_media), COUNT(*)
                 FROM metricas_fluxo_zona
                 WHERE zona_id = %s
                   AND (%s::timestamptz IS NULL OR janela_inicio >= %s)
@@ -75,8 +75,9 @@ def series_temporais(
         PontoSerie(
             periodo=r[0],
             ocupacao_media=float(r[1] or 0.0),
-            pct_area_media=float(r[2] or 0.0),
-            total_registros=r[3],
+            ocupacao_maxima=int(r[2] or 0),
+            pct_area_media=float(r[3] or 0.0),
+            total_registros=r[4],
         )
         for r in rows
     ]

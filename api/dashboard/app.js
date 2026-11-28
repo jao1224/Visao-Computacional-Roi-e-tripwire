@@ -44,22 +44,43 @@ async function atualizarSeries() {
     type: 'line',
     data: {
       labels: dados.map(d => new Date(d.periodo).toLocaleString('pt-BR')),
-      datasets: [{
-        label: 'Ocupação média (pessoas)',
-        data: dados.map(d => d.ocupacao_media),
-        borderColor: '#4cc2ff',
-        backgroundColor: 'rgba(76,194,255,.12)',
-        tension: 0.35,
-        fill: true,
-        pointRadius: 2,
-        pointHoverRadius: 5,
-      }]
+      datasets: [
+        {
+          label: 'Média (pessoas)',
+          data: dados.map(d => d.ocupacao_media),
+          borderColor: '#4cc2ff',
+          backgroundColor: 'rgba(76,194,255,.12)',
+          tension: 0.35, fill: true, pointRadius: 2, pointHoverRadius: 5,
+        },
+        {
+          label: 'Pico (pessoas)',
+          data: dados.map(d => d.ocupacao_maxima),
+          borderColor: '#ffb454',
+          borderDash: [5, 4],
+          tension: 0.35, fill: false, pointRadius: 2, pointHoverRadius: 5,
+        },
+        {
+          label: 'Área ocupada (%)',
+          data: dados.map(d => d.pct_area_media),
+          yAxisID: 'yArea',
+          borderColor: '#3ddc97',
+          borderDash: [2, 3],
+          tension: 0.35, fill: false, pointRadius: 2, pointHoverRadius: 5,
+        },
+      ]
     },
     options: {
       responsive: true,
-      plugins: { legend: { display: false } },
+      plugins: {
+        legend: { display: true, labels: { color: '#8b95a9', boxWidth: 14, font: { size: 11 } } },
+      },
       scales: {
         y: { beginAtZero: true, grid: { color: '#232a3a' }, ticks: { color: '#8b95a9' } },
+        yArea: {
+          position: 'right', beginAtZero: true, suggestedMax: 25,
+          grid: { drawOnChartArea: false },
+          ticks: { color: '#3ddc97', callback: v => `${v}%` },
+        },
         x: { grid: { display: false }, ticks: { color: '#8b95a9', maxRotation: 0, autoSkipPadding: 20 } }
       }
     }

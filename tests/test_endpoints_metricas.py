@@ -51,6 +51,20 @@ def test_series_retorna_json_valido():
     _sem_campos_vetados(dados)
 
 
+def test_series_inclui_pico_por_periodo():
+    """Pico agregado por MAX, sem virar dado por pessoa."""
+    resp = _client().get("/metricas/series?zona_id=1&granularidade=minute")
+    assert resp.status_code == 200
+    dados = resp.json()
+    assert dados
+    for ponto in dados:
+        assert {"periodo", "ocupacao_media", "ocupacao_maxima", "pct_area_media",
+                "total_registros"} <= ponto.keys()
+        assert isinstance(ponto["ocupacao_maxima"], int)
+        assert ponto["ocupacao_maxima"] >= 0
+    _sem_campos_vetados(dados)
+
+
 def test_histograma_respeita_periodo_e_mostra_faixas_vazias():
     cliente = _client()
     resp = cliente.get("/metricas/histograma?zona_id=1")
