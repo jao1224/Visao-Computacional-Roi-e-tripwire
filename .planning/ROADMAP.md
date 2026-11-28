@@ -16,6 +16,7 @@ O sistema nasce do detector existente (`main.py`, YOLO CrowdHuman) e evolui em 9
 - [x] **Phase 4: API FastAPI de métricas e conformidade Marco Civil** - Endpoints somente-leitura, TTL de retenção e logs de acesso de 6 meses
 - [x] **Phase 5: Dashboard web de ocupação e séries** - Ocupação ao vivo (WebSocket), séries com filtro de período e ambiente reproduzível (docker-compose)
 - [x] **Phase 6: Multi-câmera e ingestão RTSP** - Múltiplos streams simultâneos com reconexão, watchdog e reconexão sem corromper contagens (completed 2026-11-28)
+- [ ] **Phase 6.5: Interface de administração de câmeras e zonas** - Mural de snapshots em RAM, demarcação de ROI pela web e CRUD de câmeras (3 planos prontos, não iniciada)
 - [ ] **Phase 7: Analytics de permanência e heatmap agregado** - Dwell por zona (ROI) e heatmap de densidade agregado exibidos no dashboard
 - [ ] **Phase 8: Validação de qualidade e testes automatizados** - Suíte de testes das regras críticas e acurácia contra marcação manual em pico
 - [ ] **Phase 9: Conformidade LGPD e preparação para produção** - Auditoria de código, RIPD/LIA/ROPA, aviso/encarregado e plano de resposta a incidente
@@ -161,7 +162,7 @@ Plans:
   5. Acesso restrito: /admin protegido por token via env (proteção mínima para rede interna, alinhada à Fase 9)
   6. Snapshots JPEG são servidos pela API diretamente do frame capturado pelo pipeline — zero vídeo completo na rede, zero frame em disco (LGPD por design)
 
-**Plans**: TBD
+**Plans**: 0/3 plans complete
 
 ### Phase 7: Analytics de permanência e heatmap agregado
 
