@@ -96,7 +96,7 @@ Todos os IDs abaixo aparecem nos cabeçalhos `*Requisitos:*` das Fases 3–9. Fo
 
 | ID | Descrição | Status | Fase |
 |---|---|---|---|
-| **ING-02** | Suportar ingestão via **RTSP** com reconexão automática e tolerância a falhas de stream. | **Pendente** | Fase 6 |
+| **ING-02** | Suportar ingestão via **RTSP** com reconexão automática e tolerância a falhas de stream. | **Concluído** | Fase 6 |
 
 #### Contagem & Ocupação (CNT)
 
@@ -138,8 +138,8 @@ Todos os IDs abaixo aparecem nos cabeçalhos `*Requisitos:*` das Fases 3–9. Fo
 
 | ID | Descrição | Status | Fase |
 |---|---|---|---|
-| **OPS-01** | Suportar **múltiplas câmeras RTSP** com workers isolados, **reconexão exponencial** e **watchdog** de staleness. | **Pendente** | Fase 6 |
-| **OPS-02** | Disponibilizar **ambiente reproduzível** via `docker-compose.yml` (PostgreSQL + API + Dashboard). | **Pendente** | Fase 5 |
+| **OPS-01** | Suportar **múltiplas câmeras RTSP** com workers isolados, **reconexão exponencial** e **watchdog** de staleness. | **Concluído** | Fase 6 |
+| **OPS-02** | Disponibilizar **ambiente reproduzível** via `docker-compose.yml` (PostgreSQL + API + Dashboard). | **Concluído** | Fase 5 |
 | **OPS-03** | Elaborar e aprovar **plano de resposta a incidentes** como parte do gate da Fase 9. | **Pendente** | Fase 9 |
 
 #### Privacidade & Governança (PRV)
